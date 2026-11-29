@@ -14,7 +14,6 @@ CREATE TABLE silver.products
 (
     product_id                       varchar(100) NULL,
     product_category_name            varchar(100) NULL,
-    product_category_name_english    varchar(100) NULL,
     product_name_length              int NULL,
     product_description_length       int NULL,
     product_photos_qty               int NULL,

@@ -35,7 +35,8 @@ SELECT
     NULLIF(LTRIM(RTRIM(c.olist_category)), ''),
     NULLIF(LTRIM(RTRIM(c.budget_category)), '')
 FROM bronze.categories AS c
-    LEFT JOIN bronze.product_category_name_translation AS t ON c.olist_category = t.product_category_name_english
+    LEFT JOIN bronze.product_category_name_translation AS t
+        ON LTRIM(RTRIM(c.olist_category)) = LTRIM(RTRIM(t.product_category_name_english))
 WHERE NULLIF(LTRIM(RTRIM(c.olist_category)), '') IS NOT NULL;
 GO
 
@@ -45,7 +46,7 @@ SET sc.product_category_name_english =
     NULLIF(LTRIM(RTRIM(t.product_category_name_english)), '')
 FROM silver.categories AS sc
 INNER JOIN bronze.product_category_name_translation AS t
-    ON LTRIM(RTRIM(t.product_category_name_english)) = sc.olist_category;
+    ON LTRIM(RTRIM(t.product_category_name_english)) = LTRIM(RTRIM(sc.olist_category));
 GO
 
 UPDATE silver.categories
@@ -93,7 +94,7 @@ INSERT INTO silver.products
     product_width_cm
 )
 SELECT
-    p.product_id,
+    NULLIF(LTRIM(RTRIM(p.product_id)), ''),
     NULLIF(LTRIM(RTRIM(p.product_category_name)), ''),
     p.product_name_lenght,
     p.product_description_lenght,
@@ -139,9 +140,9 @@ INSERT INTO [silver].[budget2018]
     [year]
 )
 SELECT
-    CAST([version] AS varchar(50)),
-    CAST([region] AS varchar(50)),
-    CAST([category] AS varchar(200)),
+    NULLIF(LTRIM(RTRIM([version])), ''),
+    NULLIF(LTRIM(RTRIM([region])), ''),
+    NULLIF(LTRIM(RTRIM([category])), ''),
     DATEFROMPARTS
     (
         2018,
@@ -161,7 +162,7 @@ SELECT
         END,
         1
     ),
-    CAST([budget_value] AS decimal(18, 2)),
+    [budget_value],
     [month_name],
     2018
 FROM
@@ -182,7 +183,7 @@ FROM
         )
     ) AS unpivoted_budget
 ) AS monthly_budget
-WHERE [region] IN
+WHERE LTRIM(RTRIM([region])) IN
 (
     'Center-West',
     'North',
@@ -217,9 +218,9 @@ GO
         [campaign_id],
         [campaign_name],
         [campaign_type],
-        CAST([start_date] AS date) AS [start_date],
-        CAST([end_date] AS date) AS [end_date],
-        CAST([start_date] AS date) AS [campaign_date]
+        [start_date],
+        [end_date],
+        [start_date] AS [campaign_date]
     FROM [bronze].[campaign_calendar]
     WHERE [start_date] IS NOT NULL
       AND [end_date] IS NOT NULL
@@ -280,4 +281,113 @@ SELECT
     NULLIF(LTRIM(RTRIM([state])), ''),
     NULLIF(LTRIM(RTRIM([region])), '')
 FROM [bronze].[regions];
+GO
+
+/* ORDERS */
+
+IF OBJECT_ID(N'silver.orders', N'U') IS NOT NULL
+    DROP TABLE silver.orders;
+GO
+
+CREATE TABLE [silver].[orders]
+(
+    [order_id]                     varchar(32) NULL,
+    [customer_id]                  varchar(32) NULL,
+    [order_status]                 varchar(20) NULL,
+    [order_purchase_timestamp]     datetime2(0) NULL,
+    [order_approved_at]            datetime2(0) NULL,
+    [order_delivered_carrier_date] datetime2(0) NULL,
+    [order_delivered_customer_date] datetime2(0) NULL,
+    [order_estimated_delivery_date] datetime2(0) NULL
+);
+GO
+
+INSERT INTO [silver].[orders]
+(
+    [order_id],
+    [customer_id],
+    [order_status],
+    [order_purchase_timestamp],
+    [order_approved_at],
+    [order_delivered_carrier_date],
+    [order_delivered_customer_date],
+    [order_estimated_delivery_date]
+)
+SELECT
+    NULLIF(LTRIM(RTRIM([order_id])), ''),
+    NULLIF(LTRIM(RTRIM([customer_id])), ''),
+    CASE
+        WHEN NULLIF(LTRIM(RTRIM([order_status])), '') IS NULL THEN NULL
+        WHEN LOWER(LTRIM(RTRIM([order_status]))) IN ('canceled', 'cancelled') THEN 'canceled'
+        ELSE LOWER(LTRIM(RTRIM([order_status])))
+    END,
+    CASE
+        WHEN [order_purchase_timestamp] = '19000101' THEN NULL
+        WHEN YEAR([order_purchase_timestamp]) = 2081 THEN DATEADD(YEAR, -63, [order_purchase_timestamp])
+        ELSE [order_purchase_timestamp]
+    END,
+    CASE
+        WHEN [order_approved_at] = '19000101' THEN NULL
+        WHEN YEAR([order_approved_at]) = 2081 THEN DATEADD(YEAR, -63, [order_approved_at])
+        ELSE [order_approved_at]
+    END,
+    CASE
+        WHEN [order_delivered_carrier_date] = '19000101' THEN NULL
+        WHEN YEAR([order_delivered_carrier_date]) = 2081 THEN DATEADD(YEAR, -63, [order_delivered_carrier_date])
+        ELSE [order_delivered_carrier_date]
+    END,
+    CASE
+        WHEN [order_delivered_customer_date] = '19000101' THEN NULL
+        WHEN YEAR([order_delivered_customer_date]) = 2081 THEN DATEADD(YEAR, -63, [order_delivered_customer_date])
+        ELSE [order_delivered_customer_date]
+    END,
+    CASE
+        WHEN [order_estimated_delivery_date] = '19000101' THEN NULL
+        WHEN YEAR([order_estimated_delivery_date]) = 2081 THEN DATEADD(YEAR, -63, [order_estimated_delivery_date])
+        ELSE [order_estimated_delivery_date]
+    END
+FROM [bronze].[orders];
+GO
+
+/* ORDER ITEMS */
+
+IF OBJECT_ID(N'silver.order_items', N'U') IS NOT NULL
+    DROP TABLE silver.order_items;
+GO
+
+CREATE TABLE [silver].[order_items]
+(
+    [order_id]            varchar(32) NULL,
+    [order_item_id]       int NULL,
+    [product_id]          varchar(32) NULL,
+    [seller_id]           varchar(32) NULL,
+    [shipping_limit_date] datetime2(0) NULL,
+    [price]               decimal(15, 2) NULL,
+    [freight_value]       decimal(15, 2) NULL
+);
+GO
+
+INSERT INTO [silver].[order_items]
+(
+    [order_id],
+    [order_item_id],
+    [product_id],
+    [seller_id],
+    [shipping_limit_date],
+    [price],
+    [freight_value]
+)
+SELECT
+    NULLIF(LTRIM(RTRIM([order_id])), ''),
+    [order_item_id],
+    NULLIF(LTRIM(RTRIM([product_id])), ''),
+    NULLIF(LTRIM(RTRIM([seller_id])), ''),
+    CASE
+        WHEN [shipping_limit_date] = '19000101' THEN NULL
+        WHEN YEAR([shipping_limit_date]) = 2081 THEN DATEADD(YEAR, -63, [shipping_limit_date])
+        ELSE [shipping_limit_date]
+    END,
+    [price],
+    [freight_value]
+FROM [bronze].[order_items];
 GO
