@@ -118,60 +118,78 @@ GO
 
 CREATE TABLE [silver].[budget2018]
 (
-    [region]     varchar(50) NULL,
-    [category]   varchar(100) NULL,
-    [jan]        decimal(12, 3) NULL,
-    [feb]        decimal(12, 3) NULL,
-    [mar]        decimal(12, 3) NULL,
-    [apr]        decimal(12, 3) NULL,
-    [may]        decimal(12, 3) NULL,
-    [jun]        decimal(12, 3) NULL,
-    [jul]        decimal(12, 3) NULL,
-    [aug]        decimal(12, 3) NULL,
-    [sep]        decimal(12, 3) NULL,
-    [oct]        decimal(12, 3) NULL,
-    [nov]        decimal(12, 3) NULL,
-    [dec]        decimal(12, 3) NULL,
-    [total_2018] decimal(12, 3) NULL
+    [version]             varchar(50) NULL,
+    [region]              varchar(50) NULL,
+    [category]            varchar(200) NULL,
+    [budget_date]         date NULL,
+    [budget_thousand_brl] decimal(18, 2) NULL,
+    [month]               varchar(3) NULL,
+    [year]                int NULL
 );
 GO
 
 INSERT INTO [silver].[budget2018]
 (
+    [version],
     [region],
     [category],
-    [jan],
-    [feb],
-    [mar],
-    [apr],
-    [may],
-    [jun],
-    [jul],
-    [aug],
-    [sep],
-    [oct],
-    [nov],
-    [dec],
-    [total_2018]
+    [budget_date],
+    [budget_thousand_brl],
+    [month],
+    [year]
 )
 SELECT
-    [region],
-    [category],
-    [jan],
-    [feb],
-    [mar],
-    [apr],
-    [may],
-    [jun],
-    [jul],
-    [aug],
-    [sep],
-    [oct],
-    [nov],
-    [dec],
-    [total_2018]
-FROM [bronze].[budget_2018]
-WHERE LTRIM(RTRIM([version])) = 'V2 Final';
+    CAST([version] AS varchar(50)),
+    CAST([region] AS varchar(50)),
+    CAST([category] AS varchar(200)),
+    DATEFROMPARTS
+    (
+        2018,
+        CASE LOWER([month_name])
+            WHEN 'jan' THEN 1
+            WHEN 'feb' THEN 2
+            WHEN 'mar' THEN 3
+            WHEN 'apr' THEN 4
+            WHEN 'may' THEN 5
+            WHEN 'jun' THEN 6
+            WHEN 'jul' THEN 7
+            WHEN 'aug' THEN 8
+            WHEN 'sep' THEN 9
+            WHEN 'oct' THEN 10
+            WHEN 'nov' THEN 11
+            WHEN 'dec' THEN 12
+        END,
+        1
+    ),
+    CAST([budget_value] AS decimal(18, 2)),
+    [month_name],
+    2018
+FROM
+(
+    SELECT
+        [version],
+        [region],
+        [category],
+        [month_name],
+        [budget_value]
+    FROM [bronze].[budget_2018]
+    UNPIVOT
+    (
+        [budget_value] FOR [month_name] IN
+        (
+            [jan], [feb], [mar], [apr], [may], [jun],
+            [jul], [aug], [sep], [oct], [nov], [dec]
+        )
+    ) AS unpivoted_budget
+) AS monthly_budget
+WHERE [region] IN
+(
+    'Center-West',
+    'North',
+    'Northeast',
+    'South',
+    'Southeast'
+);
 GO
 
 /* CAMPAIGN CALENDAR */
@@ -182,17 +200,46 @@ GO
 
 CREATE TABLE [silver].[campaign_calendar]
 (
+    [campaign_date] date NOT NULL,
     [campaign_id]   varchar(20) NOT NULL,
     [campaign_name] varchar(100) NULL,
     [campaign_type] varchar(30) NULL,
     [start_date]    date NOT NULL,
     [end_date]      date NOT NULL,
-    CONSTRAINT [PK_silver_campaign_calendar] PRIMARY KEY ([campaign_id])
+    CONSTRAINT [PK_silver_campaign_calendar]
+        PRIMARY KEY ([campaign_id], [campaign_date])
 );
 GO
 
+;WITH CampaignDates AS
+(
+    SELECT
+        [campaign_id],
+        [campaign_name],
+        [campaign_type],
+        CAST([start_date] AS date) AS [start_date],
+        CAST([end_date] AS date) AS [end_date],
+        CAST([start_date] AS date) AS [campaign_date]
+    FROM [bronze].[campaign_calendar]
+    WHERE [start_date] IS NOT NULL
+      AND [end_date] IS NOT NULL
+      AND [end_date] > [start_date]
+
+    UNION ALL
+
+    SELECT
+        [campaign_id],
+        [campaign_name],
+        [campaign_type],
+        [start_date],
+        [end_date],
+        DATEADD(DAY, 1, [campaign_date])
+    FROM CampaignDates
+    WHERE DATEADD(DAY, 1, [campaign_date]) <= [end_date]
+)
 INSERT INTO [silver].[campaign_calendar]
 (
+    [campaign_date],
     [campaign_id],
     [campaign_name],
     [campaign_type],
@@ -200,15 +247,15 @@ INSERT INTO [silver].[campaign_calendar]
     [end_date]
 )
 SELECT
+    [campaign_date],
     LTRIM(RTRIM([campaign_id])),
     NULLIF(LTRIM(RTRIM([campaign_name])), ''),
     NULLIF(LTRIM(RTRIM([campaign_type])), ''),
     [start_date],
     [end_date]
-FROM [bronze].[campaign_calendar]
+FROM CampaignDates
 WHERE NULLIF(LTRIM(RTRIM([campaign_id])), '') IS NOT NULL
-  AND [start_date] IS NOT NULL
-  AND [end_date] > [start_date];
+OPTION (MAXRECURSION 0);
 GO
 
 /* REGIONS */
