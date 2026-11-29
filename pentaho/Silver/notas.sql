@@ -19,9 +19,6 @@ SELECT TOP 100 *
 FROM bronze.regions;
 
 SELECT TOP 100 *
-FROM bronze.order_items;
-
-SELECT TOP 100 *
 FROM bronze.orders;
 
 SELECT TOP 100 *
@@ -50,3 +47,22 @@ WHERE c.budget_category IS NULL OR c.olist_category IS NULL
 
 SELECT COUNT (*)
 FROM bronze.products --32951
+
+
+------------------------------------
+
+
+SELECT *
+FROM bronze.order_items oi
+	LEFT JOIN bronze.orders o ON o.order_id = oi.order_id
+WHERE shipping_limit_date = '1900-01-01 00:00:00';
+
+
+SELECT *
+FROM bronze.order_items
+WHERE order_id IS NULL
+
+SELECT *
+FROM bronze.order_items oi
+	RIGHT JOIN bronze.orders o ON o.order_id = oi.order_id
+WHERE oi.order_id IS NULL
