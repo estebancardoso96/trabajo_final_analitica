@@ -25,7 +25,7 @@ SELECT
     ) AS [Mes-Año],
 
     -- Presupuesto
-    CAST(Budget AS DECIMAL(18,2)) AS [Budget (en miles de reales)],
+    CAST(Budget AS DECIMAL(18,3)) AS [Budget (en miles de reales)],
 
     -- Mes y año auxiliares
     Mes,
