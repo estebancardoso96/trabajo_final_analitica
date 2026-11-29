@@ -5,7 +5,7 @@ CREATE TABLE [gold].[fact_budget]
     [version_name] varchar(50) NOT NULL,
     [region_name] varchar(50) NOT NULL,
     [budget_category] varchar(100) NOT NULL,
-    [budget_thousand_brl] decimal(18, 3) NULL,
+    [budget_brl] decimal(18, 3) NULL,
     CONSTRAINT [FK_gold_fact_budget_date]
         FOREIGN KEY ([budget_date_key]) REFERENCES [gold].[dim_date] ([date_key]),
     CONSTRAINT [FK_gold_fact_budget_version]

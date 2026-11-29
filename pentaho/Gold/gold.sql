@@ -221,7 +221,7 @@ CREATE TABLE [gold].[fact_budget]
     [version_name] varchar(50) NOT NULL,
     [region_name] varchar(50) NOT NULL,
     [budget_category] varchar(100) NOT NULL,
-    [budget_thousand_brl] decimal(18, 3) NULL,
+    [budget_brl] decimal(18, 3) NULL,
     CONSTRAINT [FK_gold_fact_budget_date]
         FOREIGN KEY ([budget_date_key]) REFERENCES [gold].[dim_date] ([date_key]),
     CONSTRAINT [FK_gold_fact_budget_version]
@@ -368,8 +368,7 @@ GO
 INSERT INTO [gold].[dim_budget_version] ([version_name])
 SELECT DISTINCT NULLIF(LTRIM(RTRIM([version])), '')
 FROM [silver].[budget2018]
-WHERE NULLIF(LTRIM(RTRIM([version])), '') IS NOT NULL
-  AND NULLIF(LTRIM(RTRIM([version])), '') <> 'Unknown';
+WHERE NULLIF(LTRIM(RTRIM([version])), '') = 'V2 Final';
 GO
 
 INSERT INTO [gold].[dim_macro_region] ([region_name])
@@ -531,15 +530,16 @@ GO
 /* FACT: one row per monthly budget version, region and budget category. */
 INSERT INTO [gold].[fact_budget]
 (
-    [budget_date_key], [version_name], [region_name], [budget_category], [budget_thousand_brl]
+    [budget_date_key], [version_name], [region_name], [budget_category], [budget_brl]
 )
 SELECT
     COALESCE(dd.[date_key], 0),
     COALESCE(NULLIF(LTRIM(RTRIM(b.[version])), ''), 'Unknown'),
     COALESCE(NULLIF(LTRIM(RTRIM(b.[region])), ''), 'Unknown'),
     COALESCE(NULLIF(LTRIM(RTRIM(b.[category])), ''), 'Unmapped'),
-    b.[budget_thousand_brl]
+    b.[budget_brl]
 FROM [silver].[budget2018] AS b
 LEFT JOIN [gold].[dim_date] AS dd
-    ON dd.[calendar_date] = b.[budget_date];
+    ON dd.[calendar_date] = b.[budget_date]
+WHERE NULLIF(LTRIM(RTRIM(b.[version])), '') = 'V2 Final';
 GO

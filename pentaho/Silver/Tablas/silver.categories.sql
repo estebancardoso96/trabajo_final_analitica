@@ -10,7 +10,7 @@ CREATE TABLE [silver].[categories]
 (
     [category_version_id] bigint IDENTITY(1,1) NOT NULL
         CONSTRAINT [PK_silver_categories] PRIMARY KEY,
-    [olist_category] varchar(100) NULL,
+    [olist_category] varchar(100) NOT NULL,
     [product_category_name_english] varchar(100) NOT NULL,
     [budget_category] varchar(100) NULL,
     [valid_from] datetime2(7) NOT NULL,

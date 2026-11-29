@@ -12,7 +12,7 @@ CREATE TABLE [silver].[budget2018]
     [region]                      varchar(50) NULL,
     [category]                    varchar(200) NULL,
     [budget_date]                 date NULL,
-    [budget_thousand_brl]         decimal(18, 3) NULL,
+    [budget_brl]                  decimal(18, 3) NULL,
     [month]                       varchar(3) NULL,
     [year]                        int NULL
 );

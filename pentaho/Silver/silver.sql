@@ -20,7 +20,7 @@ BEGIN
     (
         category_version_id bigint IDENTITY(1,1) NOT NULL
             CONSTRAINT PK_silver_categories PRIMARY KEY,
-        olist_category varchar(100) NULL,
+        olist_category varchar(100) NOT NULL,
         product_category_name_english varchar(100) NOT NULL,
         budget_category varchar(100) NULL,
         valid_from datetime2(7) NOT NULL,
@@ -46,7 +46,7 @@ GO
 
 CREATE TABLE #CategorySource
 (
-    olist_category varchar(100) NULL,
+    olist_category varchar(100) NOT NULL,
     product_category_name_english varchar(100) NOT NULL,
     budget_category varchar(100) NULL
 );
@@ -58,13 +58,7 @@ INSERT INTO #CategorySource
     budget_category
 )
 SELECT DISTINCT
-    COALESCE(
-        NULLIF(LTRIM(RTRIM(t.product_category_name)), ''),
-        CASE
-            WHEN LTRIM(RTRIM(c.olist_category)) = 'portateis_cozinha_e_preparadores_de_alimentos'
-                THEN 'portateis_cozinha_e_preparadores_de_alimentos'
-        END
-    ),
+    NULLIF(LTRIM(RTRIM(c.olist_category)), ''),
     CASE
         WHEN LTRIM(RTRIM(c.olist_category)) = 'portateis_cozinha_e_preparadores_de_alimentos'
             THEN 'portable_kitchen_and_food_preparation_devices'
@@ -224,9 +218,7 @@ WHERE product_category_name IS NULL;
 GO
 
 /* BUDGET 2018 */
-
-IF OBJECT_ID(N'silver.budget2018', N'U') IS NOT NULL
-    DROP TABLE silver.budget2018;
+DROP TABLE IF EXISTS silver.budget2018;
 GO
 
 CREATE TABLE [silver].[budget2018]
@@ -235,7 +227,7 @@ CREATE TABLE [silver].[budget2018]
     [region]              varchar(50) NULL,
     [category]            varchar(200) NULL,
     [budget_date]         date NULL,
-    [budget_thousand_brl] decimal(18, 3) NULL,
+    [budget_brl]           decimal(18, 3) NULL,
     [month]               varchar(3) NULL,
     [year]                int NULL
 );
@@ -247,7 +239,7 @@ INSERT INTO [silver].[budget2018]
     [region],
     [category],
     [budget_date],
-    [budget_thousand_brl],
+    [budget_brl],
     [month],
     [year]
 )
@@ -274,7 +266,7 @@ SELECT
         END,
         1
     ),
-    [budget_value],
+    SUM([budget_value]),
     [month_name],
     2018
 FROM
@@ -285,7 +277,15 @@ FROM
         [category],
         [month_name],
         [budget_value]
-    FROM [bronze].[budget_2018]
+    FROM
+    (
+        SELECT DISTINCT
+            [version], [region], [category],
+            [jan], [feb], [mar], [apr], [may], [jun],
+            [jul], [aug], [sep], [oct], [nov], [dec],
+            [total_2018]
+        FROM [bronze].[budget_2018]
+    ) AS distinct_budget
     UNPIVOT
     (
         [budget_value] FOR [month_name] IN
@@ -302,7 +302,31 @@ WHERE LTRIM(RTRIM([region])) IN
     'Northeast',
     'South',
     'Southeast'
-);
+)
+GROUP BY
+    NULLIF(LTRIM(RTRIM([version])), ''),
+    NULLIF(LTRIM(RTRIM([region])), ''),
+    NULLIF(LTRIM(RTRIM([category])), ''),
+    DATEFROMPARTS
+    (
+        2018,
+        CASE LOWER([month_name])
+            WHEN 'jan' THEN 1
+            WHEN 'feb' THEN 2
+            WHEN 'mar' THEN 3
+            WHEN 'apr' THEN 4
+            WHEN 'may' THEN 5
+            WHEN 'jun' THEN 6
+            WHEN 'jul' THEN 7
+            WHEN 'aug' THEN 8
+            WHEN 'sep' THEN 9
+            WHEN 'oct' THEN 10
+            WHEN 'nov' THEN 11
+            WHEN 'dec' THEN 12
+        END,
+        1
+    ),
+    [month_name];
 GO
 
 /* CAMPAIGN CALENDAR */
