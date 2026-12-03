@@ -46,8 +46,8 @@ GO
 
 CREATE TABLE #CategorySource
 (
-    olist_category varchar(100) NOT NULL,
-    product_category_name_english varchar(100) NOT NULL,
+    olist_category varchar(100),
+    product_category_name_english varchar(100) NULL,
     budget_category varchar(100) NULL
 );
 
@@ -58,7 +58,13 @@ INSERT INTO #CategorySource
     budget_category
 )
 SELECT DISTINCT
-    NULLIF(LTRIM(RTRIM(c.olist_category)), ''),
+    CASE
+        WHEN LTRIM(RTRIM(c.olist_category)) = 'portateis_cozinha_e_preparadores_de_alimentos'
+            THEN 'portateis_cozinha_e_preparadores_de_alimentos'
+        WHEN LTRIM(RTRIM(c.olist_category)) = 'pc_gamer'
+            THEN 'pc_gamer'
+        ELSE NULLIF(LTRIM(RTRIM(t.product_category_name)), '')
+    END,
     CASE
         WHEN LTRIM(RTRIM(c.olist_category)) = 'portateis_cozinha_e_preparadores_de_alimentos'
             THEN 'portable_kitchen_and_food_preparation_devices'
@@ -80,7 +86,7 @@ INSERT INTO #CategorySource
     product_category_name_english,
     budget_category
 )
-    SELECT 'Others', 'Others', 'Others'
+SELECT 'Others', 'Others', 'Others'
 WHERE NOT EXISTS
 (
     SELECT 1
@@ -360,7 +366,7 @@ GO
     FROM [bronze].[campaign_calendar]
     WHERE [start_date] IS NOT NULL
       AND [end_date] IS NOT NULL
-      AND [end_date] > [start_date]
+      AND [end_date] >= [start_date]
 
     UNION ALL
 

@@ -66,3 +66,27 @@ SELECT *
 FROM bronze.order_items oi
 	RIGHT JOIN bronze.orders o ON o.order_id = oi.order_id
 WHERE oi.order_id IS NULL
+
+
+
+
+
+SELECT [customer_zip_code_prefix]
+      ,[customer_city]
+FROM (
+    SELECT [customer_id]
+          ,[customer_zip_code_prefix]
+          ,[customer_city]
+          ,[customer_state]
+      FROM [base_esteban].[silver].[customers]
+      WHERE customer_zip_code_prefix IN (
+        select customer_zip_code_prefix
+        from silver.customers
+        group by customer_zip_code_prefix
+        having count(distinct customer_city)>1
+      )
+      --ORDER BY [customer_zip_code_prefix]
+    ) AS Q
+GROUP BY [customer_zip_code_prefix]
+      ,[customer_city]
+ORDER BY [customer_zip_code_prefix]
