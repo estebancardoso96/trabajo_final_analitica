@@ -6,17 +6,17 @@
 BEGIN TRY
     BEGIN TRANSACTION;
 
-    IF OBJECT_ID(N'gold.dim_product', N'U') IS NOT NULL
+    IF OBJECT_ID(N'gold.dim_products', N'U') IS NOT NULL
         EXEC(N'
             IF EXISTS
             (
                 SELECT 1
                 FROM sys.foreign_keys
-                WHERE parent_object_id = OBJECT_ID(N''gold.dim_product'')
-                  AND name = N''FK_gold_dim_product_category_version''
+                WHERE parent_object_id = OBJECT_ID(N''gold.dim_products'')
+                  AND name = N''FK_gold_dim_products_category_version''
             )
-                ALTER TABLE gold.dim_product
-                    DROP CONSTRAINT FK_gold_dim_product_category_version;');
+                ALTER TABLE gold.dim_products
+                    DROP CONSTRAINT FK_gold_dim_products_category_version;');
 
     IF OBJECT_ID(N'gold.dim_categories', N'U') IS NOT NULL
         DROP TABLE gold.dim_categories;
@@ -76,15 +76,15 @@ BEGIN TRY
         ON budget_category.budget_category = COALESCE(category.budget_category, 'Unmapped');
 
     /* Gold products carry Silver's category-version key unchanged. */
-    IF OBJECT_ID(N'gold.dim_product', N'U') IS NOT NULL
+    IF OBJECT_ID(N'gold.dim_products', N'U') IS NOT NULL
     BEGIN
-        EXEC(N'ALTER TABLE gold.dim_product
-              ALTER COLUMN category_version_id bigint NOT NULL;');
+        EXEC(N'ALTER TABLE gold.dim_products
+              ALTER COLUMN category_version_id bigint NULL;');
 
         EXEC(N'
             UPDATE gold_product
             SET category_version_id = silver_product.category_version_id
-            FROM gold.dim_product AS gold_product
+            FROM gold.dim_products AS gold_product
             INNER JOIN silver.products AS silver_product
                 ON silver_product.product_id = gold_product.product_id;');
 
@@ -92,17 +92,18 @@ BEGIN TRY
             IF EXISTS
             (
                 SELECT 1
-                FROM gold.dim_product AS product
+                FROM gold.dim_products AS product
                 LEFT JOIN gold.dim_categories AS category
                     ON category.category_version_id = product.category_version_id
-                WHERE category.category_version_id IS NULL
+                WHERE product.category_version_id IS NOT NULL
+                  AND category.category_version_id IS NULL
             )
             BEGIN
                 ;THROW 50004, ''A Gold product references a category version absent from Gold categories.'', 1;
             END;
 
-            ALTER TABLE gold.dim_product WITH CHECK
-                ADD CONSTRAINT FK_gold_dim_product_category_version
+            ALTER TABLE gold.dim_products WITH CHECK
+                ADD CONSTRAINT FK_gold_dim_products_category_version
                 FOREIGN KEY (category_version_id)
                 REFERENCES gold.dim_categories (category_version_id);');
     END;

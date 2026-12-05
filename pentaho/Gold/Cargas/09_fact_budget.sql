@@ -6,7 +6,10 @@ CREATE TABLE #BudgetSource
     budget_date date NULL,
     id_region int NOT NULL,
     id_budget_category int NOT NULL,
-    budget_brl decimal(18, 3) NULL
+    budget_brl decimal(18, 3) NULL,
+    month varchar(3) NULL,
+    month_number tinyint NULL,
+    year int NULL
 );
 
 IF EXISTS
@@ -42,13 +45,32 @@ INSERT INTO #BudgetSource
     budget_date,
     id_region,
     id_budget_category,
-    budget_brl
+    budget_brl,
+    month,
+    month_number,
+    year
 )
 SELECT
     budget.budget_date,
     COALESCE(region.id_region, -1),
     COALESCE(category.id_budget_category, -1),
-    budget.budget_brl
+    budget.budget_brl,
+    CASE MONTH(budget.budget_date)
+        WHEN 1 THEN 'Jan'
+        WHEN 2 THEN 'Feb'
+        WHEN 3 THEN 'Mar'
+        WHEN 4 THEN 'Apr'
+        WHEN 5 THEN 'May'
+        WHEN 6 THEN 'Jun'
+        WHEN 7 THEN 'Jul'
+        WHEN 8 THEN 'Aug'
+        WHEN 9 THEN 'Sep'
+        WHEN 10 THEN 'Oct'
+        WHEN 11 THEN 'Nov'
+        WHEN 12 THEN 'Dec'
+    END,
+    MONTH(budget.budget_date),
+    YEAR(budget.budget_date)
 FROM silver.budget2018 AS budget
 LEFT JOIN gold.dim_region AS region
     ON region.region_name = budget.region
@@ -83,8 +105,9 @@ BEGIN TRY
         id_region int NOT NULL,
         id_budget_category int NOT NULL,
         budget_brl decimal(18, 3) NULL,
-        month        varchar(3)    not null,
-        year         int           not null
+        month varchar(3) NOT NULL,
+        month_number tinyint NOT NULL,
+        year int NOT NULL,
         CONSTRAINT PK_gold_fact_budget
             PRIMARY KEY (budget_date, id_region, id_budget_category),
         CONSTRAINT FK_gold_fact_budget_region
@@ -99,13 +122,19 @@ BEGIN TRY
         budget_date,
         id_region,
         id_budget_category,
-        budget_brl
+        budget_brl,
+        month,
+        month_number,
+        year
     )
     SELECT
         budget_date,
         id_region,
         id_budget_category,
-        budget_brl
+        budget_brl,
+        month,
+        month_number,
+        year
     FROM #BudgetSource;
 
     COMMIT TRANSACTION;

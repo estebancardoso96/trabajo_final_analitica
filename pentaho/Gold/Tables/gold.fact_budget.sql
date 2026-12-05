@@ -4,6 +4,9 @@ CREATE TABLE [gold].[fact_budget]
     [id_region] int NOT NULL,
     [id_budget_category] int NOT NULL,
     [budget_brl] decimal(18, 3) NULL,
+    [month] varchar(3) NOT NULL,
+    [month_number] tinyint NOT NULL,
+    [year] int NOT NULL,
     CONSTRAINT [PK_gold_fact_budget]
         PRIMARY KEY ([budget_date], [id_region], [id_budget_category]),
     CONSTRAINT [FK_gold_fact_budget_region]

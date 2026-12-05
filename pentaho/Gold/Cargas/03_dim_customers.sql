@@ -1,4 +1,8 @@
 /* Load only gold.dim_customers. Run 02_dim_geography.sql before this job. */
+/* Fact Sales depends on Customers, so remove it before a full dimension reload. */
+IF OBJECT_ID(N'gold.fact_sales', N'U') IS NOT NULL
+    DROP TABLE gold.fact_sales;
+
 IF OBJECT_ID(N'gold.dim_customers', N'U') IS NOT NULL
     DROP TABLE gold.dim_customers;
 

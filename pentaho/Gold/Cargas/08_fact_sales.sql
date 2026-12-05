@@ -1,4 +1,6 @@
 -- 2. fact_sales
+DROP TABLE IF EXISTS gold.fact_sales;
+
 CREATE TABLE gold.fact_sales (
     id_order_item             int identity(1,1) primary key,  -- surrogate secuencial
     order_item_id             int           not null,         -- clave natural (nro. de ítem dentro de la orden)
@@ -33,5 +35,4 @@ JOIN silver.orders o
 LEFT JOIN gold.dim_products dp
      ON dp.product_id = oi.product_id
 JOIN gold.dim_customers dc
-     ON dc.customer_id = o.customer_id
-ORDER BY o.order_purchase_timestamp, oi.order_id, oi.order_item_id;
+     ON dc.customer_id = o.customer_id;
