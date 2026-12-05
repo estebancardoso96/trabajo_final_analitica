@@ -315,7 +315,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/subida_raw_data.ktr</filename>
+      <filename>C:\Code\trabajo_final_analitica\pentaho/Paso1_subida_raw_data.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
@@ -352,8 +352,8 @@
       <description/>
       <type>SHELL</type>
       <attributes/>
-      <filename>C:\Users\PC\AppData\Local\Programs\Python\Python313\python.exe</filename>
-      <work_directory>C:\Users\PC\Downloads\proyecto</work_directory>
+      <filename>C:\Users\Admin\AppData\Local\Microsoft/WindowsApps\python.exe</filename>
+      <work_directory>C:\Users/Admin\Downloads\proyecto</work_directory>
       <arg_from_previous>N</arg_from_previous>
       <exec_per_row>N</exec_per_row>
       <set_logfile>N</set_logfile>
@@ -365,11 +365,11 @@
       <insertScript>N</insertScript>
       <script/>
       <loglevel>Basic</loglevel>
-      <argument0>C:\Users\PC\Downloads\proyecto\integracion_customers.py</argument0>
+      <argument0>C:\Code\trabajo_final_analitica\pentaho\Paso2_integracion_customers.py</argument0>
       <parallel>N</parallel>
       <draw>Y</draw>
       <nr>0</nr>
-      <xloc>480</xloc>
+      <xloc>464</xloc>
       <yloc>272</yloc>
       <attributes_kjc/>
     </entry>
@@ -380,7 +380,7 @@
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>${Internal.Entry.Current.Directory}/Transformacion_3.ktr</filename>
+      <filename>C:\Code\trabajo_final_analitica\pentaho/Paso3_silver.ktr</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
