@@ -1,4 +1,8 @@
 /* Maintain the shared list of macro regions used by Geography and Budget. */
+IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'gold')
+    EXEC(N'CREATE SCHEMA [gold]');
+GO
+
 IF OBJECT_ID(N'gold.dim_region', N'U') IS NULL
 BEGIN
     CREATE TABLE gold.dim_region

@@ -15,4 +15,7 @@
 ## Pendiente
 
 - `gold.sql` se conserva como referencia, pero esta desactualizado respecto de las cargas individuales de `Gold/Cargas`. No usarlo como proceso vigente.
-- Existe la definicion `Tables/gold.bridge_campaign_date.sql`, pero todavia no hay una carga individual para poblarla. Campaign dates no pasan a Gold hasta implementar esa carga y asegurar que `dim_date` tenga las fechas correspondientes.
+
+## Fuera del alcance actual
+
+- `dim_date` y `bridge_campaign_date` no forman parte de estas nueve cargas. Ninguna de las cargas actuales depende de ellas; las fechas diarias de campaña permanecen en Silver.
