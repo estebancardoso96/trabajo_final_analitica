@@ -1,6 +1,7 @@
 /*
-    Load gold.dim_geography as SCD2.
+    Load gold.dim_geography as SCD2 after 01_dim_region.sql.
     Region versions and their validity timestamps come from silver.regions.
+    Each version also references the shared gold.dim_region dimension.
 */
 IF OBJECT_ID(N'gold.dim_geography', N'U') IS NULL
 BEGIN
@@ -10,11 +11,14 @@ BEGIN
         zip_code char(5) NOT NULL,
         city varchar(100) NOT NULL,
         state char(2) NOT NULL,
+        id_region int NOT NULL,
         region varchar(50) NOT NULL,
         valid_from datetime2(7) NOT NULL,
         valid_to datetime2(7) NULL,
         is_current bit NOT NULL,
-        CONSTRAINT UQ_gold_dim_geography_version UNIQUE (zip_code, city, state, valid_from)
+        CONSTRAINT UQ_gold_dim_geography_version UNIQUE (zip_code, city, state, valid_from),
+        CONSTRAINT FK_gold_dim_geography_region
+            FOREIGN KEY (id_region) REFERENCES gold.dim_region (id_region)
     );
 END;
 GO
@@ -26,6 +30,8 @@ IF COL_LENGTH(N'gold.dim_geography', N'valid_to') IS NULL
     ALTER TABLE gold.dim_geography ADD valid_to datetime2(7) NULL;
 IF COL_LENGTH(N'gold.dim_geography', N'is_current') IS NULL
     ALTER TABLE gold.dim_geography ADD is_current bit NULL;
+IF COL_LENGTH(N'gold.dim_geography', N'id_region') IS NULL
+    ALTER TABLE gold.dim_geography ADD id_region int NULL;
 
 DECLARE @LegacyConstraint sysname;
 WHILE EXISTS
@@ -45,14 +51,43 @@ BEGIN
 END;
 GO
 
+/* Backfill the region key when upgrading an existing Geography table. */
+UPDATE geography
+SET id_region = COALESCE(region_dimension.id_region, -1)
+FROM gold.dim_geography AS geography
+LEFT JOIN gold.dim_region AS region_dimension
+    ON region_dimension.region_name = geography.region
+WHERE geography.id_region IS NULL;
+
+IF EXISTS
+(
+    SELECT 1 FROM sys.columns
+    WHERE object_id = OBJECT_ID(N'gold.dim_geography')
+      AND name = N'id_region'
+      AND is_nullable = 1
+)
+    ALTER TABLE gold.dim_geography ALTER COLUMN id_region int NOT NULL;
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.foreign_keys
+    WHERE parent_object_id = OBJECT_ID(N'gold.dim_geography')
+      AND name = N'FK_gold_dim_geography_region'
+)
+    ALTER TABLE gold.dim_geography
+        ADD CONSTRAINT FK_gold_dim_geography_region
+        FOREIGN KEY (id_region) REFERENCES gold.dim_region (id_region);
+GO
+
 /* Seed the unknown geography and initialize SCD2 metadata for existing rows. */
 IF NOT EXISTS (SELECT 1 FROM gold.dim_geography WHERE id_geography = -1)
 BEGIN
     SET IDENTITY_INSERT gold.dim_geography ON;
     INSERT INTO gold.dim_geography
-        (id_geography, zip_code, city, state, region, valid_from, valid_to, is_current)
+        (id_geography, zip_code, city, state, id_region, region, valid_from, valid_to, is_current)
     VALUES
-        (-1, '00000', 'desconhecido', '--', 'desconhecido', '19000101', NULL, 1);
+        (-1, '00000', 'desconhecido', '--', -1, 'desconhecido', '19000101', NULL, 1);
     SET IDENTITY_INSERT gold.dim_geography OFF;
 END;
 
@@ -79,8 +114,23 @@ OUTER APPLY
 WHERE geography.valid_from IS NULL
    OR geography.is_current IS NULL;
 
-ALTER TABLE gold.dim_geography ALTER COLUMN valid_from datetime2(7) NOT NULL;
-ALTER TABLE gold.dim_geography ALTER COLUMN is_current bit NOT NULL;
+IF EXISTS
+(
+    SELECT 1 FROM sys.columns
+    WHERE object_id = OBJECT_ID(N'gold.dim_geography')
+      AND name = N'valid_from'
+      AND is_nullable = 1
+)
+    ALTER TABLE gold.dim_geography ALTER COLUMN valid_from datetime2(7) NOT NULL;
+
+IF EXISTS
+(
+    SELECT 1 FROM sys.columns
+    WHERE object_id = OBJECT_ID(N'gold.dim_geography')
+      AND name = N'is_current'
+      AND is_nullable = 1
+)
+    ALTER TABLE gold.dim_geography ALTER COLUMN is_current bit NOT NULL;
 
 IF NOT EXISTS
 (
@@ -141,6 +191,7 @@ CREATE TABLE #GeographySource
     zip_code char(5) NOT NULL,
     city varchar(100) NOT NULL,
     state char(2) NOT NULL,
+    id_region int NOT NULL,
     region varchar(50) NOT NULL,
     valid_from datetime2(7) NOT NULL,
     valid_to datetime2(7) NULL,
@@ -149,26 +200,30 @@ CREATE TABLE #GeographySource
 );
 
 INSERT INTO #GeographySource
-    (zip_code, city, state, region, valid_from, valid_to, is_current)
+    (zip_code, city, state, id_region, region, valid_from, valid_to, is_current)
 SELECT
     location.zip_code,
     location.city,
     location.state,
+    COALESCE(region_dimension.id_region, -1),
     COALESCE(region.region, 'desconocido'),
     region.valid_from,
     region.valid_to,
     region.is_current
 FROM #GeographyLocations AS location
 INNER JOIN silver.regions AS region
-    ON region.state = location.state;
+    ON region.state = location.state
+LEFT JOIN gold.dim_region AS region_dimension
+    ON region_dimension.region_name = COALESCE(region.region, 'desconocido');
 
 /* Locations with no state-to-region history use an unknown current version. */
 INSERT INTO #GeographySource
-    (zip_code, city, state, region, valid_from, valid_to, is_current)
+    (zip_code, city, state, id_region, region, valid_from, valid_to, is_current)
 SELECT
     location.zip_code,
     location.city,
     location.state,
+    -1,
     'desconocido',
     CONVERT(datetime2(7), '19000101', 112),
     NULL,
@@ -201,7 +256,8 @@ BEGIN TRY
 
     /* Keep existing surrogate IDs and synchronize the history from Silver. */
     UPDATE geography
-    SET region = source.region,
+    SET id_region = source.id_region,
+        region = source.region,
         valid_to = source.valid_to,
         is_current = source.is_current
     FROM gold.dim_geography AS geography
@@ -212,17 +268,18 @@ BEGIN TRY
        AND source.valid_from = geography.valid_from
     WHERE EXISTS
     (
-        SELECT geography.region, geography.valid_to, geography.is_current
+        SELECT geography.id_region, geography.region, geography.valid_to, geography.is_current
         EXCEPT
-        SELECT source.region, source.valid_to, source.is_current
+        SELECT source.id_region, source.region, source.valid_to, source.is_current
     );
 
     INSERT INTO gold.dim_geography
-        (zip_code, city, state, region, valid_from, valid_to, is_current)
+        (zip_code, city, state, id_region, region, valid_from, valid_to, is_current)
     SELECT
         source.zip_code,
         source.city,
         source.state,
+        source.id_region,
         source.region,
         source.valid_from,
         source.valid_to,

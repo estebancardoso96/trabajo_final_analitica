@@ -1,8 +1,8 @@
 /*
-    Rebuild gold.dim_categories from Silver, preserving Silver's SCD2 key.
-    Run after 03_dim_products.sql when that load is available.
+    Rebuild Gold product categories from Silver and connect them to the
+    shared budget-category dimension. Run after 04_dim_products.sql and
+    05_dim_budget_category.sql.
 */
-
 BEGIN TRY
     BEGIN TRANSACTION;
 
@@ -27,35 +27,55 @@ BEGIN TRY
             CONSTRAINT PK_gold_dim_categories PRIMARY KEY,
         olist_category varchar(100) NOT NULL,
         product_category_name_english varchar(100) NOT NULL,
-        budget_category varchar(100) NULL,
+        id_budget_category int NOT NULL,
+        budget_category varchar(200) NOT NULL,
         valid_from datetime2(7) NOT NULL,
         valid_to datetime2(7) NULL,
         is_current bit NOT NULL,
         CONSTRAINT UQ_gold_dim_categories_category_version
-            UNIQUE (olist_category, valid_from)
+            UNIQUE (olist_category, valid_from),
+        CONSTRAINT FK_gold_dim_categories_budget_category
+            FOREIGN KEY (id_budget_category)
+            REFERENCES gold.dim_budget_category (id_budget_category)
     );
+
+    IF EXISTS
+    (
+        SELECT 1
+        FROM silver.categories AS category
+        LEFT JOIN gold.dim_budget_category AS budget_category
+            ON budget_category.budget_category = COALESCE(category.budget_category, 'Unmapped')
+        WHERE budget_category.id_budget_category IS NULL
+    )
+    BEGIN
+        ;THROW 50007, 'A Silver product category has no Gold budget-category mapping.', 1;
+    END;
 
     INSERT INTO gold.dim_categories
     (
         category_version_id,
         olist_category,
         product_category_name_english,
+        id_budget_category,
         budget_category,
         valid_from,
         valid_to,
         is_current
     )
     SELECT
-        category_version_id,
-        olist_category,
-        product_category_name_english,
-        budget_category,
-        valid_from,
-        valid_to,
-        is_current
-    FROM silver.categories;
+        category.category_version_id,
+        category.olist_category,
+        category.product_category_name_english,
+        budget_category.id_budget_category,
+        COALESCE(category.budget_category, 'Unmapped'),
+        category.valid_from,
+        category.valid_to,
+        category.is_current
+    FROM silver.categories AS category
+    LEFT JOIN gold.dim_budget_category AS budget_category
+        ON budget_category.budget_category = COALESCE(category.budget_category, 'Unmapped');
 
-    /* Gold products carry the same category version key as Silver. */
+    /* Gold products carry Silver's category-version key unchanged. */
     IF OBJECT_ID(N'gold.dim_product', N'U') IS NOT NULL
     BEGIN
         EXEC(N'ALTER TABLE gold.dim_product
