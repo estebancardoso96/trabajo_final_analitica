@@ -499,9 +499,24 @@
     </attributes>
   </connection>
   <order>
+    <hop>
+      <from>Dim_geography</from>
+      <to>dim_customers</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>dim_customers</from>
+      <to>dim_products</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>dim_products</from>
+      <to>dim_categories</to>
+      <enabled>Y</enabled>
+    </hop>
   </order>
   <step>
-    <name>Dim_geography y dim_customers</name>
+    <name>Dim_geography</name>
     <type>ExecSQL</type>
     <description/>
     <distribute>Y</distribute>
@@ -517,59 +532,83 @@
     <replace_variables>N</replace_variables>
     <quoteString>N</quoteString>
     <sql>-- 1. Limpiar (hijas antes que padres)
-IF OBJECT_ID(N'gold.dim_customers', N'U') IS NOT NULL DROP TABLE gold.dim_customers;
 IF OBJECT_ID(N'gold.dim_geography', N'U') IS NOT NULL DROP TABLE gold.dim_geography;
  
--- 2. dim_geography
-CREATE TABLE gold.dim_geography (
-    id_geography  int identity(1,1) primary key,
-    zip_code      char(5)      not null,
-    city          varchar(100) not null,
-    state         char(2)      not null,
-    region        varchar(50)  not null,
-    constraint uq_geography unique (zip_code, city, state)
+/* Load only gold.dim_geography. Keep surrogate keys stable for dim_customers. */
+IF OBJECT_ID(N'gold.dim_geography', N'U') IS NULL
+BEGIN
+    CREATE TABLE gold.dim_geography
+    (
+        id_geography int IDENTITY(1,1) NOT NULL CONSTRAINT PK_gold_dim_geography PRIMARY KEY,
+        zip_code char(5) NOT NULL,
+        city varchar(100) NOT NULL,
+        state char(2) NOT NULL,
+        region varchar(50) NOT NULL,
+        CONSTRAINT UQ_gold_dim_geography_location UNIQUE (zip_code, city, state)
+    );
+END;
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM gold.dim_geography
+    WHERE id_geography = -1
+)
+BEGIN
+    SET IDENTITY_INSERT gold.dim_geography ON;
+    INSERT INTO gold.dim_geography (id_geography, zip_code, city, state, region)
+    VALUES (-1, '00000', 'desconocido', '--', 'desconocido');
+    SET IDENTITY_INSERT gold.dim_geography OFF;
+END;
+
+DROP TABLE IF EXISTS #GeographySource;
+
+CREATE TABLE #GeographySource
+(
+    zip_code char(5) NOT NULL,
+    city varchar(100) NOT NULL,
+    state char(2) NOT NULL,
+    region varchar(50) NOT NULL,
+    PRIMARY KEY (zip_code, city, state)
 );
- 
-SET IDENTITY_INSERT gold.dim_geography ON;
-INSERT INTO gold.dim_geography (id_geography, zip_code, city, state, region)
-VALUES (-1, '00000', 'desconocido', '--', 'desconocido');
-SET IDENTITY_INSERT gold.dim_geography OFF;
- 
-INSERT INTO gold.dim_geography (zip_code, city, state, region)
+
+INSERT INTO #GeographySource (zip_code, city, state, region)
 SELECT DISTINCT
-       g.zip_code, g.city, g.state,
-       COALESCE(r.region, 'desconocido')
-FROM (
-    SELECT
-        RIGHT('00000' + LTRIM(RTRIM(CAST(customer_zip_code_prefix AS varchar(10)))), 5) AS zip_code,
-        LOWER(LTRIM(RTRIM(customer_city)))  AS city,
-        UPPER(LTRIM(RTRIM(customer_state))) AS state
-    FROM silver.customers
-    WHERE customer_zip_code_prefix IS NOT NULL
-      AND customer_city  IS NOT NULL
-      AND customer_state IS NOT NULL
-) g
-LEFT JOIN silver.regions r ON g.state = r.state;
- 
--- 3. dim_customers
-CREATE TABLE gold.dim_customers (
-    id_customer   int identity(1,1) primary key,   -- surrogate (FK de la fact)
-    customer_id   varchar(100) not null,           -- clave natural
-    id_geography  int          not null
-        references gold.dim_geography(id_geography),
-    constraint uq_customer unique (customer_id)
+    RIGHT('00000' + LTRIM(RTRIM(CAST(customer.customer_zip_code_prefix AS varchar(10)))), 5),
+    LOWER(LTRIM(RTRIM(customer.customer_city))),
+    UPPER(LTRIM(RTRIM(customer.customer_state))),
+    COALESCE(region.region, 'desconocido')
+FROM silver.customers AS customer
+LEFT JOIN silver.regions AS region
+    ON UPPER(LTRIM(RTRIM(customer.customer_state))) = region.state
+   AND region.is_current = 1
+WHERE customer.customer_zip_code_prefix IS NOT NULL
+  AND customer.customer_city IS NOT NULL
+  AND customer.customer_state IS NOT NULL;
+
+UPDATE geography
+SET region = source.region
+FROM gold.dim_geography AS geography
+INNER JOIN #GeographySource AS source
+    ON source.zip_code = geography.zip_code
+   AND source.city = geography.city
+   AND source.state = geography.state
+WHERE geography.region &lt;&gt; source.region;
+
+INSERT INTO gold.dim_geography (zip_code, city, state, region)
+SELECT source.zip_code, source.city, source.state, source.region
+FROM #GeographySource AS source
+WHERE NOT EXISTS
+(
+    SELECT 1
+    FROM gold.dim_geography AS geography
+    WHERE geography.zip_code = source.zip_code
+      AND geography.city = source.city
+      AND geography.state = source.state
 );
- 
-INSERT INTO gold.dim_customers (customer_id, id_geography)
-SELECT
-    c.customer_id,
-    COALESCE(d.id_geography, -1)
-FROM silver.customers c
-LEFT JOIN gold.dim_geography d
-       ON d.zip_code = RIGHT('00000' + LTRIM(RTRIM(CAST(c.customer_zip_code_prefix AS varchar(10)))), 5)
-      AND d.city     = LOWER(LTRIM(RTRIM(c.customer_city)))
-      AND d.state    = UPPER(LTRIM(RTRIM(c.customer_state)))
-WHERE c.customer_id IS NOT NULL;</sql>
+
+DROP TABLE #GeographySource;
+</sql>
     <set_params>N</set_params>
     <insert_field/>
     <update_field/>
@@ -586,12 +625,199 @@ WHERE c.customer_id IS NOT NULL;</sql>
       </output>
     </remotesteps>
     <GUI>
-      <xloc>256</xloc>
-      <yloc>240</yloc>
+      <xloc>144</xloc>
+      <yloc>272</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>dim_categories</name>
+    <type>ExecSQL</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <connection>connection</connection>
+    <execute_each_row>N</execute_each_row>
+    <single_statement>N</single_statement>
+    <replace_variables>N</replace_variables>
+    <quoteString>N</quoteString>
+    <sql>-- 1. Limpiar (si dim_products referencia a dim_categories, borrarla antes)
+IF OBJECT_ID(N'gold.dim_products',   N'U') IS NOT NULL DROP TABLE gold.dim_products;
+IF OBJECT_ID(N'gold.dim_categories', N'U') IS NOT NULL DROP TABLE gold.dim_categories;
+ 
+-- 2. dim_categories
+CREATE TABLE gold.dim_categories (
+    id_olist_category   int identity(1,1) primary key,  -- surrogate (una por versión)
+    olist_category      varchar(100) not null,          -- clave natural
+    id_budget_category  int          not null,          -- id agrupador, se repite
+    budget_category     varchar(100) not null,
+    valid_from          date         not null,
+    valid_to            date         null,
+    is_current          bit          not null,
+    constraint uq_olist_category_version unique (olist_category, valid_from)
+);
+ 
+-- fila desconocido
+SET IDENTITY_INSERT gold.dim_categories ON;
+INSERT INTO gold.dim_categories
+    (id_olist_category, olist_category, id_budget_category, budget_category,
+     valid_from, valid_to, is_current)
+VALUES (-1, 'desconocido', -1, 'desconocido', '1900-01-01', NULL, 1);
+SET IDENTITY_INSERT gold.dim_categories OFF;
+ 
+-- carga
+INSERT INTO gold.dim_categories
+    (olist_category, id_budget_category, budget_category,
+     valid_from, valid_to, is_current)
+SELECT
+    LTRIM(RTRIM(c.olist_category)),
+    DENSE_RANK() OVER (ORDER BY LTRIM(RTRIM(c.budget_category))),
+    LTRIM(RTRIM(c.budget_category)),
+    c.valid_from,
+    c.valid_to,
+    c.is_current
+FROM silver.categories c
+WHERE c.olist_category IS NOT NULL
+  AND c.budget_category IS NOT NULL;</sql>
+    <set_params>N</set_params>
+    <insert_field/>
+    <update_field/>
+    <delete_field/>
+    <read_field/>
+    <arguments>
+    </arguments>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>528</xloc>
+      <yloc>272</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>dim_customers</name>
+    <type>ExecSQL</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <connection>connection</connection>
+    <execute_each_row>N</execute_each_row>
+    <single_statement>N</single_statement>
+    <replace_variables>N</replace_variables>
+    <quoteString>N</quoteString>
+    <sql>/* Load only gold.dim_customers. Run dim_geography.sql before this job. */
+IF OBJECT_ID(N'gold.dim_customers', N'U') IS NOT NULL
+    DROP TABLE gold.dim_customers;
+
+CREATE TABLE gold.dim_customers
+(
+    id_customer int IDENTITY(1,1) NOT NULL CONSTRAINT PK_gold_dim_customers PRIMARY KEY,
+    customer_id varchar(100) NOT NULL,
+    id_geography int NOT NULL,
+    CONSTRAINT UQ_gold_dim_customers_customer_id UNIQUE (customer_id),
+    CONSTRAINT FK_gold_dim_customers_geography
+        FOREIGN KEY (id_geography) REFERENCES gold.dim_geography (id_geography)
+);
+
+INSERT INTO gold.dim_customers (customer_id, id_geography)
+SELECT
+    customer.customer_id,
+    COALESCE(geography.id_geography, -1)
+FROM silver.customers AS customer
+LEFT JOIN gold.dim_geography AS geography
+    ON geography.zip_code = RIGHT('00000' + LTRIM(RTRIM(CAST(customer.customer_zip_code_prefix AS varchar(10)))), 5)
+   AND geography.city = LOWER(LTRIM(RTRIM(customer.customer_city)))
+   AND geography.state = UPPER(LTRIM(RTRIM(customer.customer_state)))
+WHERE customer.customer_id IS NOT NULL;
+</sql>
+    <set_params>N</set_params>
+    <insert_field/>
+    <update_field/>
+    <delete_field/>
+    <read_field/>
+    <arguments>
+    </arguments>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>272</xloc>
+      <yloc>272</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>dim_products</name>
+    <type>ExecSQL</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <connection>connection</connection>
+    <execute_each_row>N</execute_each_row>
+    <single_statement>N</single_statement>
+    <replace_variables>N</replace_variables>
+    <quoteString>N</quoteString>
+    <sql/>
+    <set_params>N</set_params>
+    <insert_field/>
+    <update_field/>
+    <delete_field/>
+    <read_field/>
+    <arguments>
+    </arguments>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>400</xloc>
+      <yloc>272</yloc>
       <draw>Y</draw>
     </GUI>
   </step>
   <step_error_handling>
+    <error>
+      <source_step>dim_categories</source_step>
+      <target_step>Execute SQL script</target_step>
+      <is_enabled>N</is_enabled>
+      <nr_valuename/>
+      <descriptions_valuename/>
+      <fields_valuename/>
+      <codes_valuename/>
+      <max_errors/>
+      <max_pct_errors/>
+      <min_pct_rows/>
+    </error>
   </step_error_handling>
   <slave-step-copy-partition-distribution>
   </slave-step-copy-partition-distribution>

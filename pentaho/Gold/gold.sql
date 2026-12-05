@@ -130,45 +130,17 @@ GO
 
 CREATE TABLE [gold].[fact_sales]
 (
-    [sales_line_key] bigint IDENTITY(1,1) NOT NULL CONSTRAINT [PK_gold_fact_sales] PRIMARY KEY,
-    [order_id] varchar(32) NULL,
-    [order_item_id] int NULL,
-    [order_status] varchar(20) NULL,
-    [customer_id] varchar(200) NOT NULL,
-    [product_id] varchar(100) NOT NULL,
-    [seller_id] varchar(32) NULL,
-    [purchase_date_key] int NOT NULL,
-    [shipping_limit_date_key] int NOT NULL,
-    [category_version_key] bigint NOT NULL,
-    [budget_category] varchar(100) NOT NULL,
-    [region_name] varchar(50) NOT NULL,
-    [state_region_version_key] bigint NOT NULL,
-    [order_purchase_timestamp] datetime2(0) NULL,
-    [shipping_limit_date] datetime2(0) NULL,
+    [product_id] varchar(32) NOT NULL,
+    [order_id] varchar(32) NOT NULL,
+    [order_item_id] int NOT NULL,
+    [customer_id] varchar(32) NULL,
     [price] decimal(15, 2) NULL,
     [freight_value] decimal(15, 2) NULL,
-    CONSTRAINT [FK_gold_fact_sales_customer]
-        FOREIGN KEY ([customer_id]) REFERENCES [gold].[dim_customer] ([customer_id]),
-    CONSTRAINT [FK_gold_fact_sales_product]
-        FOREIGN KEY ([product_id]) REFERENCES [gold].[dim_product] ([product_id]),
-    CONSTRAINT [FK_gold_fact_sales_purchase_date]
-        FOREIGN KEY ([purchase_date_key]) REFERENCES [gold].[dim_date] ([date_key]),
-    CONSTRAINT [FK_gold_fact_sales_shipping_date]
-        FOREIGN KEY ([shipping_limit_date_key]) REFERENCES [gold].[dim_date] ([date_key]),
-    CONSTRAINT [FK_gold_fact_sales_category]
-        FOREIGN KEY ([category_version_key]) REFERENCES [gold].[dim_category] ([category_version_key]),
-    CONSTRAINT [FK_gold_fact_sales_budget_category]
-        FOREIGN KEY ([budget_category]) REFERENCES [gold].[dim_budget_category] ([budget_category]),
-    CONSTRAINT [FK_gold_fact_sales_macro_region]
-        FOREIGN KEY ([region_name]) REFERENCES [gold].[dim_macro_region] ([region_name]),
-    CONSTRAINT [FK_gold_fact_sales_state_region]
-        FOREIGN KEY ([state_region_version_key]) REFERENCES [gold].[dim_state_region] ([state_region_version_key])
+    [order_status] varchar(20) NULL,
+    [order_purchase_timestamp] datetime2(0) NULL,
+    CONSTRAINT [PK_gold_fact_sales]
+        PRIMARY KEY ([product_id], [order_id], [order_item_id])
 );
-GO
-
-CREATE UNIQUE INDEX [UX_gold_fact_sales_order_item]
-    ON [gold].[fact_sales] ([order_id], [order_item_id])
-    WHERE [order_id] IS NOT NULL AND [order_item_id] IS NOT NULL;
 GO
 
 CREATE TABLE [gold].[fact_orders]
@@ -416,69 +388,48 @@ SELECT DISTINCT
 FROM [silver].[campaign_calendar];
 GO
 
-/* FACT: one row per order item. Keep items even when their order or dimensions are missing. */
+/* FACT: one row per order item. */
 IF EXISTS
 (
-    SELECT LTRIM(RTRIM([olist_category]))
-    FROM [silver].[categories]
-    WHERE [is_current] = 1
-      AND NULLIF(LTRIM(RTRIM([olist_category])), '') IS NOT NULL
-    GROUP BY LTRIM(RTRIM([olist_category]))
+    SELECT 1
+    FROM [silver].[order_items]
+    WHERE [product_id] IS NULL
+       OR [order_id] IS NULL
+       OR [order_item_id] IS NULL
+)
+BEGIN
+    ;THROW 51002, 'An order item is missing a fact_sales primary key value.', 1;
+END;
+
+IF EXISTS
+(
+    SELECT [order_id]
+    FROM [silver].[orders]
+    WHERE [order_id] IS NOT NULL
+    GROUP BY [order_id]
     HAVING COUNT(*) > 1
 )
 BEGIN
-    ;THROW 51001, 'Several current Olist categories share the same Portuguese name; sales would duplicate.', 1;
+    ;THROW 51003, 'silver.orders contains duplicate order_id values; fact_sales would duplicate order items.', 1;
 END;
 
 INSERT INTO [gold].[fact_sales]
 (
-    [order_id], [order_item_id], [order_status], [customer_id], [product_id], [seller_id],
-    [purchase_date_key], [shipping_limit_date_key], [category_version_key],
-    [budget_category], [region_name], [state_region_version_key],
-    [order_purchase_timestamp], [shipping_limit_date], [price], [freight_value]
+    [product_id], [order_id], [order_item_id], [customer_id],
+    [price], [freight_value], [order_status], [order_purchase_timestamp]
 )
 SELECT
+    oi.[product_id],
     oi.[order_id],
     oi.[order_item_id],
-    o.[order_status],
-    CASE WHEN dc.[customer_id] IS NULL THEN 'Unknown' ELSE dc.[customer_id] END,
-    CASE WHEN dp.[product_id] IS NULL THEN 'Unknown' ELSE dp.[product_id] END,
-    NULLIF(LTRIM(RTRIM(oi.[seller_id])), ''),
-    COALESCE(dpurchase.[date_key], 0),
-    COALESCE(dshipping.[date_key], 0),
-    COALESCE(category_match.[category_version_id], category_others.[category_version_id], 0),
-    COALESCE(NULLIF(LTRIM(RTRIM(category_match.[budget_category])), ''),
-             NULLIF(LTRIM(RTRIM(category_others.[budget_category])), ''), 'Unmapped'),
-    COALESCE(NULLIF(LTRIM(RTRIM(state_region.[region])), ''), 'Unknown'),
-    COALESCE(state_region.[region_version_id], 0),
-    o.[order_purchase_timestamp],
-    oi.[shipping_limit_date],
+    o.[customer_id],
     oi.[price],
-    oi.[freight_value]
+    oi.[freight_value],
+    o.[order_status],
+    o.[order_purchase_timestamp]
 FROM [silver].[order_items] AS oi
 LEFT JOIN [silver].[orders] AS o
-    ON o.[order_id] = oi.[order_id]
-LEFT JOIN [gold].[dim_customer] AS dc
-    ON dc.[customer_id] = NULLIF(LTRIM(RTRIM(o.[customer_id])), '')
-LEFT JOIN [gold].[dim_product] AS dp
-    ON dp.[product_id] = NULLIF(LTRIM(RTRIM(oi.[product_id])), '')
-LEFT JOIN [silver].[products] AS p
-    ON p.[product_id] = NULLIF(LTRIM(RTRIM(oi.[product_id])), '')
-LEFT JOIN [silver].[categories] AS category_match
-    ON category_match.[olist_category] = p.[product_category_name]
-   AND category_match.[is_current] = 1
-LEFT JOIN [silver].[categories] AS category_others
-    ON category_others.[product_category_name_english] = 'Others'
-   AND category_others.[is_current] = 1
-LEFT JOIN [gold].[dim_date] AS dpurchase
-    ON dpurchase.[calendar_date] = CONVERT(date, o.[order_purchase_timestamp])
-LEFT JOIN [gold].[dim_date] AS dshipping
-    ON dshipping.[calendar_date] = CONVERT(date, oi.[shipping_limit_date])
-LEFT JOIN [silver].[customers] AS customer_source
-    ON NULLIF(LTRIM(RTRIM(customer_source.[customer_id])), '') = NULLIF(LTRIM(RTRIM(o.[customer_id])), '')
-LEFT JOIN [silver].[regions] AS state_region
-    ON LTRIM(RTRIM(state_region.[state])) = LTRIM(RTRIM(customer_source.[customer_state]))
-   AND state_region.[is_current] = 1;
+    ON o.[order_id] = oi.[order_id];
 GO
 
 /* FACT: one row per order, including orders without order items. */
