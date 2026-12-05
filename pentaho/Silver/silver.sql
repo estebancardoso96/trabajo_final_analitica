@@ -184,6 +184,7 @@ CREATE TABLE silver.products
 (
     product_id                       varchar(100) NULL,
     product_category_name            varchar(100) NULL,
+    category_version_id              bigint NULL,
     product_name_length              int NULL,
     product_description_length       int NULL,
     product_photos_qty               int NULL,
@@ -221,6 +222,35 @@ GO
 UPDATE silver.products
 SET product_category_name = 'Others'
 WHERE product_category_name IS NULL;
+GO
+
+UPDATE p
+SET category_version_id = c.category_version_id
+FROM silver.products AS p
+INNER JOIN silver.categories AS c
+    ON c.olist_category = p.product_category_name
+   AND c.is_current = 1;
+GO
+
+IF EXISTS
+(
+    SELECT 1
+    FROM silver.products
+    WHERE category_version_id IS NULL
+)
+BEGIN
+    ;THROW 50004, 'Some products do not map to a current Silver category.', 1;
+END;
+GO
+
+ALTER TABLE silver.products
+    ALTER COLUMN category_version_id bigint NOT NULL;
+GO
+
+ALTER TABLE silver.products
+    ADD CONSTRAINT FK_silver_products_categories
+    FOREIGN KEY (category_version_id)
+    REFERENCES silver.categories (category_version_id);
 GO
 
 /* BUDGET 2018 */
