@@ -1,17 +1,10 @@
 USE [base_esteban];
-GO
-
 SET ANSI_NULLS ON;
-GO
 SET QUOTED_IDENTIFIER ON;
-GO
-
 /* ORDERS */
 
 IF OBJECT_ID(N'silver.orders', N'U') IS NOT NULL
     DROP TABLE silver.orders;
-GO
-
 CREATE TABLE [silver].[orders]
 (
     [order_id]                     varchar(32) NULL,
@@ -23,8 +16,6 @@ CREATE TABLE [silver].[orders]
     [order_delivered_customer_date] datetime2(0) NULL,
     [order_estimated_delivery_date] datetime2(0) NULL
 );
-GO
-
 INSERT INTO [silver].[orders]
 (
     [order_id],
@@ -70,4 +61,3 @@ SELECT
         ELSE [order_estimated_delivery_date]
     END
 FROM [bronze].[orders];
-GO

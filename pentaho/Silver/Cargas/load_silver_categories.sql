@@ -1,11 +1,6 @@
 USE [base_esteban];
-GO
-
 SET ANSI_NULLS ON;
-GO
 SET QUOTED_IDENTIFIER ON;
-GO
-
 /* CATEGORIES - SCD TYPE 2 */
 
 IF OBJECT_ID(N'silver.categories', N'U') IS NULL
@@ -32,12 +27,7 @@ IF NOT EXISTS
     CREATE UNIQUE INDEX UX_silver_categories_current
         ON silver.categories (product_category_name_english)
         WHERE is_current = 1;
-GO
-
-
 DROP TABLE IF EXISTS #CategorySource;
-GO
-
 CREATE TABLE #CategorySource
 (
     olist_category varchar(100),
@@ -166,4 +156,3 @@ BEGIN CATCH
 END CATCH;
 
 DROP TABLE #CategorySource;
-GO

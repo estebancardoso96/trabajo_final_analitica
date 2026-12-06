@@ -6,7 +6,7 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE TABLE [silver].[budget2018]
+CREATE TABLE [silver].[budget_2018]
 (
     [version]                     varchar(50) NULL,
     [region]                      varchar(50) NULL,

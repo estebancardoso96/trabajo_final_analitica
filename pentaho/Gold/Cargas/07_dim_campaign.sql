@@ -127,4 +127,3 @@ BEGIN CATCH
 END CATCH;
 
 DROP TABLE #CampaignSource;
-GO

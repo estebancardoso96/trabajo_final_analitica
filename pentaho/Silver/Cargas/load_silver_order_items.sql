@@ -1,17 +1,10 @@
 USE [base_esteban];
-GO
-
 SET ANSI_NULLS ON;
-GO
 SET QUOTED_IDENTIFIER ON;
-GO
-
 /* ORDER ITEMS */
 
 IF OBJECT_ID(N'silver.order_items', N'U') IS NOT NULL
     DROP TABLE silver.order_items;
-GO
-
 CREATE TABLE [silver].[order_items]
 (
     [order_id]            varchar(32) NULL,
@@ -22,8 +15,6 @@ CREATE TABLE [silver].[order_items]
     [price]               decimal(15, 2) NULL,
     [freight_value]       decimal(15, 2) NULL
 );
-GO
-
 INSERT INTO [silver].[order_items]
 (
     [order_id],
@@ -47,4 +38,3 @@ SELECT
     [price],
     [freight_value]
 FROM [bronze].[order_items];
-GO

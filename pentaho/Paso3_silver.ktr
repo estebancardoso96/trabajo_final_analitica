@@ -607,7 +607,6 @@ WHERE customer_city IS NOT NULL;</sql>
 
 CREATE TABLE [silver].[budget_2018]
 (
-	id_budget 			int IDENTITY(1,1) NOT NULL,    
 	[version]             varchar(50) NULL,
     [region]              varchar(50) NULL,
     [category]            varchar(200) NULL,

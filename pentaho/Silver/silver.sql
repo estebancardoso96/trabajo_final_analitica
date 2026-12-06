@@ -1,16 +1,29 @@
 USE [base_esteban];
-GO
-
 /*
     Silver - categorías
-    Recarga silver.categories desde Bronze. No modifica silver.customers
-    ni pentaho/Silver/notas.sql.
+    Recarga Silver desde Bronze y normaliza customer_city en customers.
+    No modifica pentaho/Silver/notas.sql.
 */
 
 SET ANSI_NULLS ON;
-GO
 SET QUOTED_IDENTIFIER ON;
-GO
+
+/* CUSTOMERS - normalizar ciudad ya cargada en Silver */
+UPDATE silver.customers
+SET customer_city =
+    LOWER(LTRIM(RTRIM(
+        REPLACE(
+            REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+                customer_city,
+                '''', ' '),
+                N'´', ' '),
+                '`', ' '),
+                N'’', ' '),
+                N'‘', ' '),
+                '-', ' '),
+            '  ', ' ')
+    )))
+WHERE customer_city IS NOT NULL;
 
 /* CATEGORIES - SCD TYPE 2 */
 
@@ -38,12 +51,7 @@ IF NOT EXISTS
     CREATE UNIQUE INDEX UX_silver_categories_current
         ON silver.categories (product_category_name_english)
         WHERE is_current = 1;
-GO
-
-
 DROP TABLE IF EXISTS #CategorySource;
-GO
-
 CREATE TABLE #CategorySource
 (
     olist_category varchar(100),
@@ -172,14 +180,10 @@ BEGIN CATCH
 END CATCH;
 
 DROP TABLE #CategorySource;
-GO
-
 /* PRODUCTS */
 
 IF OBJECT_ID(N'silver.products', N'U') IS NOT NULL
     DROP TABLE silver.products;
-GO
-
 CREATE TABLE silver.products
 (
     product_id                       varchar(100) NULL,
@@ -216,18 +220,12 @@ SELECT
     p.product_height_cm,
     p.product_width_cm
 FROM bronze.products AS p
-GO
-
 UPDATE silver.products
 SET product_category_name = 'Others'
 WHERE product_category_name IS NULL;
-GO
-
 /* BUDGET 2018 */
-DROP TABLE IF EXISTS silver.budget2018;
-GO
-
-CREATE TABLE [silver].[budget2018]
+DROP TABLE IF EXISTS silver.budget_2018;
+CREATE TABLE [silver].[budget_2018]
 (
     [version]             varchar(50) NULL,
     [region]              varchar(50) NULL,
@@ -237,9 +235,7 @@ CREATE TABLE [silver].[budget2018]
     [month]               varchar(3) NULL,
     [year]                int NULL
 );
-GO
-
-INSERT INTO [silver].[budget2018]
+INSERT INTO [silver].[budget_2018]
 (
     [version],
     [region],
@@ -333,14 +329,10 @@ GROUP BY
         1
     ),
     [month_name];
-GO
-
 /* CAMPAIGN CALENDAR */
 
 IF OBJECT_ID(N'silver.campaign_calendar', N'U') IS NOT NULL
     DROP TABLE silver.campaign_calendar;
-GO
-
 CREATE TABLE [silver].[campaign_calendar]
 (
     [campaign_date] date NOT NULL,
@@ -352,8 +344,6 @@ CREATE TABLE [silver].[campaign_calendar]
     CONSTRAINT [PK_silver_campaign_calendar]
         PRIMARY KEY ([campaign_id], [campaign_date])
 );
-GO
-
 ;WITH CampaignDates AS
 (
     SELECT
@@ -399,8 +389,6 @@ SELECT
 FROM CampaignDates
 WHERE NULLIF(LTRIM(RTRIM([campaign_id])), '') IS NOT NULL
 OPTION (MAXRECURSION 0);
-GO
-
 /* REGIONS */
 
 IF OBJECT_ID(N'silver.regions', N'U') IS NULL
@@ -426,8 +414,6 @@ IF NOT EXISTS
     CREATE UNIQUE INDEX UX_silver_regions_current
         ON silver.regions ([state])
         WHERE is_current = 1 AND [state] IS NOT NULL;
-GO
-
 DROP TABLE IF EXISTS #RegionSource;
 
 CREATE TABLE #RegionSource
@@ -526,14 +512,10 @@ BEGIN CATCH
 END CATCH;
 
 DROP TABLE #RegionSource;
-GO
-
 /* ORDERS */
 
 IF OBJECT_ID(N'silver.orders', N'U') IS NOT NULL
     DROP TABLE silver.orders;
-GO
-
 CREATE TABLE [silver].[orders]
 (
     [order_id]                     varchar(32) NULL,
@@ -545,8 +527,6 @@ CREATE TABLE [silver].[orders]
     [order_delivered_customer_date] datetime2(0) NULL,
     [order_estimated_delivery_date] datetime2(0) NULL
 );
-GO
-
 INSERT INTO [silver].[orders]
 (
     [order_id],
@@ -592,14 +572,10 @@ SELECT
         ELSE [order_estimated_delivery_date]
     END
 FROM [bronze].[orders];
-GO
-
 /* ORDER ITEMS */
 
 IF OBJECT_ID(N'silver.order_items', N'U') IS NOT NULL
     DROP TABLE silver.order_items;
-GO
-
 CREATE TABLE [silver].[order_items]
 (
     [order_id]            varchar(32) NULL,
@@ -610,8 +586,6 @@ CREATE TABLE [silver].[order_items]
     [price]               decimal(15, 2) NULL,
     [freight_value]       decimal(15, 2) NULL
 );
-GO
-
 INSERT INTO [silver].[order_items]
 (
     [order_id],
@@ -635,4 +609,3 @@ SELECT
     [price],
     [freight_value]
 FROM [bronze].[order_items];
-GO

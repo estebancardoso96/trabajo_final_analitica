@@ -38,7 +38,7 @@ BudgetByRegion AS
         DATEFROMPARTS(YEAR(b.[budget_date]), MONTH(b.[budget_date]), 1) AS [month_start],
         COALESCE(NULLIF(LTRIM(RTRIM(b.[region])), ''), 'Unknown') AS [region_name],
         SUM(COALESCE(b.[budget_brl], 0) * 1000) AS [budget_amount]
-    FROM [silver].[budget2018] AS b
+    FROM [silver].[budget_2018] AS b
     WHERE LTRIM(RTRIM(b.[version])) = 'V2 Final'
       AND b.[budget_date] >= CONVERT(date, '20180101', 112)
       AND b.[budget_date] <  CONVERT(date, '20190101', 112)

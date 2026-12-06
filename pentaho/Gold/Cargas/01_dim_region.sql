@@ -1,8 +1,6 @@
 /* Maintain the shared list of macro regions used by Geography and Budget. */
 IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'gold')
     EXEC(N'CREATE SCHEMA [gold]');
-GO
-
 IF OBJECT_ID(N'gold.dim_region', N'U') IS NULL
 BEGIN
     CREATE TABLE gold.dim_region
@@ -13,8 +11,6 @@ BEGIN
             CONSTRAINT UQ_gold_dim_region_region_name UNIQUE
     );
 END;
-GO
-
 IF NOT EXISTS (SELECT 1 FROM gold.dim_region WHERE id_region = -1)
 BEGIN
     SET IDENTITY_INSERT gold.dim_region ON;
@@ -22,8 +18,6 @@ BEGIN
     VALUES (-1, 'desconocido');
     SET IDENTITY_INSERT gold.dim_region OFF;
 END;
-GO
-
 ;WITH RegionSource AS
 (
     SELECT region AS region_name
@@ -33,7 +27,7 @@ GO
     UNION
 
     SELECT region
-    FROM silver.budget2018
+    FROM silver.budget_2018
     WHERE region IS NOT NULL
 )
 INSERT INTO gold.dim_region (region_name)
@@ -45,4 +39,3 @@ WHERE NOT EXISTS
     FROM gold.dim_region AS target
     WHERE target.region_name = source.region_name
 );
-GO

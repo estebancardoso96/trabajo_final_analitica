@@ -1,17 +1,10 @@
 USE [base_esteban];
-GO
-
 SET ANSI_NULLS ON;
-GO
 SET QUOTED_IDENTIFIER ON;
-GO
-
 /* CAMPAIGN CALENDAR */
 
 IF OBJECT_ID(N'silver.campaign_calendar', N'U') IS NOT NULL
     DROP TABLE silver.campaign_calendar;
-GO
-
 CREATE TABLE [silver].[campaign_calendar]
 (
     [campaign_date] date NOT NULL,
@@ -23,8 +16,6 @@ CREATE TABLE [silver].[campaign_calendar]
     CONSTRAINT [PK_silver_campaign_calendar]
         PRIMARY KEY ([campaign_id], [campaign_date])
 );
-GO
-
 ;WITH CampaignDates AS
 (
     SELECT
@@ -70,4 +61,3 @@ SELECT
 FROM CampaignDates
 WHERE NULLIF(LTRIM(RTRIM([campaign_id])), '') IS NOT NULL
 OPTION (MAXRECURSION 0);
-GO

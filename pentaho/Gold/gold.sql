@@ -1,10 +1,6 @@
 USE [base_esteban];
-GO
-
 IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'gold')
     EXEC(N'CREATE SCHEMA [gold]');
-GO
-
 /* Gold is fully rebuilt from Silver on each execution. */
 DROP TABLE IF EXISTS [gold].[fact_sales];
 DROP TABLE IF EXISTS [gold].[fact_orders];
@@ -19,8 +15,6 @@ DROP TABLE IF EXISTS [gold].[dim_budget_version];
 DROP TABLE IF EXISTS [gold].[dim_budget_category];
 DROP TABLE IF EXISTS [gold].[dim_macro_region];
 DROP TABLE IF EXISTS [gold].[dim_date];
-GO
-
 /* DIMENSIONS */
 
 CREATE TABLE [gold].[dim_date]
@@ -36,8 +30,6 @@ CREATE TABLE [gold].[dim_date]
     [is_weekend] bit NULL,
     CONSTRAINT [UQ_gold_dim_date_calendar_date] UNIQUE ([calendar_date])
 );
-GO
-
 CREATE TABLE [gold].[dim_customer]
 (
     [customer_id] varchar(200) NOT NULL CONSTRAINT [PK_gold_dim_customer] PRIMARY KEY,
@@ -45,8 +37,6 @@ CREATE TABLE [gold].[dim_customer]
     [customer_city] varchar(200) NULL,
     [customer_state] varchar(200) NULL
 );
-GO
-
 CREATE TABLE [gold].[dim_product]
 (
     [product_id] varchar(100) NOT NULL CONSTRAINT [PK_gold_dim_product] PRIMARY KEY,
@@ -59,8 +49,6 @@ CREATE TABLE [gold].[dim_product]
     [product_height_cm] int NULL,
     [product_width_cm] int NULL
 );
-GO
-
 CREATE TABLE [gold].[dim_category]
 (
     [category_version_key] bigint NOT NULL CONSTRAINT [PK_gold_dim_category] PRIMARY KEY,
@@ -71,26 +59,18 @@ CREATE TABLE [gold].[dim_category]
     [valid_to] datetime2(7) NULL,
     [is_current] bit NOT NULL
 );
-GO
-
 CREATE TABLE [gold].[dim_budget_category]
 (
     [budget_category] varchar(100) NOT NULL CONSTRAINT [PK_gold_dim_budget_category] PRIMARY KEY
 );
-GO
-
 CREATE TABLE [gold].[dim_budget_version]
 (
     [version_name] varchar(50) NOT NULL CONSTRAINT [PK_gold_dim_budget_version] PRIMARY KEY
 );
-GO
-
 CREATE TABLE [gold].[dim_macro_region]
 (
     [region_name] varchar(50) NOT NULL CONSTRAINT [PK_gold_dim_macro_region] PRIMARY KEY
 );
-GO
-
 CREATE TABLE [gold].[dim_state_region]
 (
     [state_region_version_key] bigint NOT NULL CONSTRAINT [PK_gold_dim_state_region] PRIMARY KEY,
@@ -102,8 +82,6 @@ CREATE TABLE [gold].[dim_state_region]
     CONSTRAINT [FK_gold_dim_state_region_macro_region]
         FOREIGN KEY ([region_name]) REFERENCES [gold].[dim_macro_region] ([region_name])
 );
-GO
-
 CREATE TABLE [gold].[dim_campaign]
 (
     [campaign_id] varchar(20) NOT NULL CONSTRAINT [PK_gold_dim_campaign] PRIMARY KEY,
@@ -112,8 +90,6 @@ CREATE TABLE [gold].[dim_campaign]
     [start_date] date NULL,
     [end_date] date NULL
 );
-GO
-
 CREATE TABLE [gold].[bridge_campaign_date]
 (
     [campaign_id] varchar(20) NOT NULL,
@@ -124,8 +100,6 @@ CREATE TABLE [gold].[bridge_campaign_date]
     CONSTRAINT [FK_gold_bridge_campaign_date_date]
         FOREIGN KEY ([date_key]) REFERENCES [gold].[dim_date] ([date_key])
 );
-GO
-
 /* FACTS */
 
 CREATE TABLE [gold].[fact_sales]
@@ -141,8 +115,6 @@ CREATE TABLE [gold].[fact_sales]
     CONSTRAINT [PK_gold_fact_sales]
         PRIMARY KEY ([product_id], [order_id], [order_item_id])
 );
-GO
-
 CREATE TABLE [gold].[fact_orders]
 (
     [order_fact_key] bigint IDENTITY(1,1) NOT NULL CONSTRAINT [PK_gold_fact_orders] PRIMARY KEY,
@@ -179,13 +151,9 @@ CREATE TABLE [gold].[fact_orders]
     CONSTRAINT [FK_gold_fact_orders_state_region]
         FOREIGN KEY ([state_region_version_key]) REFERENCES [gold].[dim_state_region] ([state_region_version_key])
 );
-GO
-
 CREATE UNIQUE INDEX [UX_gold_fact_orders_order_id]
     ON [gold].[fact_orders] ([order_id])
     WHERE [order_id] IS NOT NULL;
-GO
-
 CREATE TABLE [gold].[fact_budget]
 (
     [budget_fact_key] bigint IDENTITY(1,1) NOT NULL CONSTRAINT [PK_gold_fact_budget] PRIMARY KEY,
@@ -203,12 +171,8 @@ CREATE TABLE [gold].[fact_budget]
     CONSTRAINT [FK_gold_fact_budget_category]
         FOREIGN KEY ([budget_category]) REFERENCES [gold].[dim_budget_category] ([budget_category])
 );
-GO
-
 CREATE UNIQUE INDEX [UX_gold_fact_budget_grain]
     ON [gold].[fact_budget] ([budget_date_key], [version_name], [region_name], [budget_category]);
-GO
-
 /* Seed members for missing relationships. */
 INSERT INTO [gold].[dim_date]
     ([date_key], [calendar_date], [calendar_year], [calendar_quarter], [calendar_month], [month_start_date], [day_of_month], [weekday_iso], [is_weekend])
@@ -223,8 +187,6 @@ INSERT INTO [gold].[dim_budget_version] ([version_name]) VALUES ('Unknown');
 INSERT INTO [gold].[dim_macro_region] ([region_name]) VALUES ('Unknown');
 INSERT INTO [gold].[dim_state_region] ([state_region_version_key], [region_name], [is_current])
 VALUES (0, 'Unknown', 1);
-GO
-
 /* Date dimension: cover all dates used by the facts and campaign bridge. */
 DECLARE @DateStart date;
 DECLARE @DateEnd date;
@@ -240,7 +202,7 @@ FROM
     UNION ALL SELECT CONVERT(date, [order_delivered_customer_date]) FROM [silver].[orders]
     UNION ALL SELECT CONVERT(date, [order_estimated_delivery_date]) FROM [silver].[orders]
     UNION ALL SELECT CONVERT(date, [shipping_limit_date]) FROM [silver].[order_items]
-    UNION ALL SELECT [budget_date] FROM [silver].[budget2018]
+    UNION ALL SELECT [budget_date] FROM [silver].[budget_2018]
     UNION ALL SELECT [campaign_date] FROM [silver].[campaign_calendar]
 ) AS [date_sources]
 WHERE [source_date] IS NOT NULL;
@@ -273,8 +235,6 @@ SELECT
     CASE WHEN ((DATEDIFF(day, CONVERT(date, '19000101', 112), [calendar_date]) % 7) + 1) > 5 THEN 1 ELSE 0 END
 FROM [CalendarDates]
 OPTION (MAXRECURSION 0);
-GO
-
 /* Load descriptive dimensions. */
 INSERT INTO [gold].[dim_customer]
     ([customer_id], [customer_zip_code_prefix], [customer_city], [customer_state])
@@ -286,8 +246,6 @@ SELECT DISTINCT
 FROM [silver].[customers]
 WHERE NULLIF(LTRIM(RTRIM([customer_id])), '') IS NOT NULL
   AND LTRIM(RTRIM([customer_id])) <> 'Unknown';
-GO
-
 INSERT INTO [gold].[dim_product]
 (
     [product_id], [product_category_name], [product_name_length],
@@ -307,8 +265,6 @@ SELECT DISTINCT
 FROM [silver].[products]
 WHERE NULLIF(LTRIM(RTRIM([product_id])), '') IS NOT NULL
   AND LTRIM(RTRIM([product_id])) <> 'Unknown';
-GO
-
 INSERT INTO [gold].[dim_category]
 (
     [category_version_key], [category_business_key], [category_name_pt],
@@ -323,8 +279,6 @@ SELECT
     [valid_to],
     [is_current]
 FROM [silver].[categories];
-GO
-
 INSERT INTO [gold].[dim_budget_category] ([budget_category])
 SELECT DISTINCT NULLIF(LTRIM(RTRIM([budget_category])), '')
 FROM [silver].[categories]
@@ -332,17 +286,13 @@ WHERE NULLIF(LTRIM(RTRIM([budget_category])), '') IS NOT NULL
   AND NULLIF(LTRIM(RTRIM([budget_category])), '') <> 'Unmapped'
 UNION
 SELECT DISTINCT NULLIF(LTRIM(RTRIM([category])), '')
-FROM [silver].[budget2018]
+FROM [silver].[budget_2018]
 WHERE NULLIF(LTRIM(RTRIM([category])), '') IS NOT NULL
   AND NULLIF(LTRIM(RTRIM([category])), '') <> 'Unmapped';
-GO
-
 INSERT INTO [gold].[dim_budget_version] ([version_name])
 SELECT DISTINCT NULLIF(LTRIM(RTRIM([version])), '')
-FROM [silver].[budget2018]
+FROM [silver].[budget_2018]
 WHERE NULLIF(LTRIM(RTRIM([version])), '') = 'V2 Final';
-GO
-
 INSERT INTO [gold].[dim_macro_region] ([region_name])
 SELECT DISTINCT NULLIF(LTRIM(RTRIM([region])), '')
 FROM [silver].[regions]
@@ -350,11 +300,9 @@ WHERE NULLIF(LTRIM(RTRIM([region])), '') IS NOT NULL
   AND NULLIF(LTRIM(RTRIM([region])), '') <> 'Unknown'
 UNION
 SELECT DISTINCT NULLIF(LTRIM(RTRIM([region])), '')
-FROM [silver].[budget2018]
+FROM [silver].[budget_2018]
 WHERE NULLIF(LTRIM(RTRIM([region])), '') IS NOT NULL
   AND NULLIF(LTRIM(RTRIM([region])), '') <> 'Unknown';
-GO
-
 INSERT INTO [gold].[dim_state_region]
 (
     [state_region_version_key], [state], [region_name], [valid_from], [valid_to], [is_current]
@@ -367,8 +315,6 @@ SELECT
     [valid_to],
     [is_current]
 FROM [silver].[regions];
-GO
-
 INSERT INTO [gold].[dim_campaign]
     ([campaign_id], [campaign_name], [campaign_type], [start_date], [end_date])
 SELECT
@@ -379,15 +325,11 @@ SELECT
     MAX([end_date])
 FROM [silver].[campaign_calendar]
 GROUP BY [campaign_id];
-GO
-
 INSERT INTO [gold].[bridge_campaign_date] ([campaign_id], [date_key])
 SELECT DISTINCT
     [campaign_id],
     CONVERT(int, CONVERT(char(8), [campaign_date], 112))
 FROM [silver].[campaign_calendar];
-GO
-
 /* FACT: one row per order item. */
 IF EXISTS
 (
@@ -430,8 +372,6 @@ SELECT
 FROM [silver].[order_items] AS oi
 LEFT JOIN [silver].[orders] AS o
     ON o.[order_id] = oi.[order_id];
-GO
-
 /* FACT: one row per order, including orders without order items. */
 INSERT INTO [gold].[fact_orders]
 (
@@ -476,8 +416,6 @@ LEFT JOIN [gold].[dim_date] AS ddelivered
     ON ddelivered.[calendar_date] = CONVERT(date, o.[order_delivered_customer_date])
 LEFT JOIN [gold].[dim_date] AS destimated
     ON destimated.[calendar_date] = CONVERT(date, o.[order_estimated_delivery_date]);
-GO
-
 /* FACT: one row per monthly budget version, region and budget category. */
 INSERT INTO [gold].[fact_budget]
 (
@@ -489,8 +427,7 @@ SELECT
     COALESCE(NULLIF(LTRIM(RTRIM(b.[region])), ''), 'Unknown'),
     COALESCE(NULLIF(LTRIM(RTRIM(b.[category])), ''), 'Unmapped'),
     b.[budget_brl]
-FROM [silver].[budget2018] AS b
+FROM [silver].[budget_2018] AS b
 LEFT JOIN [gold].[dim_date] AS dd
     ON dd.[calendar_date] = b.[budget_date]
 WHERE NULLIF(LTRIM(RTRIM(b.[version])), '') = 'V2 Final';
-GO

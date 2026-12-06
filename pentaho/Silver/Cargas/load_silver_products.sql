@@ -1,17 +1,10 @@
 USE [base_esteban];
-GO
-
 SET ANSI_NULLS ON;
-GO
 SET QUOTED_IDENTIFIER ON;
-GO
-
 /* PRODUCTS */
 
 IF OBJECT_ID(N'silver.products', N'U') IS NOT NULL
     DROP TABLE silver.products;
-GO
-
 CREATE TABLE silver.products
 (
     product_id                       varchar(100) NULL,
@@ -48,10 +41,6 @@ SELECT
     p.product_height_cm,
     p.product_width_cm
 FROM bronze.products AS p
-GO
-
 UPDATE silver.products
 SET product_category_name = 'Others'
 WHERE product_category_name IS NULL;
-GO
-

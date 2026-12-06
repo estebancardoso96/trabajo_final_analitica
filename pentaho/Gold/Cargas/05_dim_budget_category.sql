@@ -9,8 +9,6 @@ BEGIN
             CONSTRAINT UQ_gold_dim_budget_category_name UNIQUE
     );
 END;
-GO
-
 IF NOT EXISTS
 (
     SELECT 1 FROM gold.dim_budget_category WHERE id_budget_category = -1
@@ -21,8 +19,6 @@ BEGIN
     VALUES (-1, 'Unmapped');
     SET IDENTITY_INSERT gold.dim_budget_category OFF;
 END;
-GO
-
 ;WITH BudgetCategorySource AS
 (
     SELECT budget_category
@@ -32,7 +28,7 @@ GO
     UNION
 
     SELECT category
-    FROM silver.budget2018
+    FROM silver.budget_2018
     WHERE category IS NOT NULL
 )
 INSERT INTO gold.dim_budget_category (budget_category)
@@ -45,4 +41,3 @@ WHERE source.budget_category <> 'Unmapped'
       FROM gold.dim_budget_category AS target
       WHERE target.budget_category = source.budget_category
   );
-GO

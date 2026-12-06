@@ -1,16 +1,9 @@
 USE [base_esteban];
-GO
-
 SET ANSI_NULLS ON;
-GO
 SET QUOTED_IDENTIFIER ON;
-GO
-
 /* BUDGET 2018 */
-DROP TABLE IF EXISTS silver.budget2018;
-GO
-
-CREATE TABLE [silver].[budget2018]
+DROP TABLE IF EXISTS silver.budget_2018;
+CREATE TABLE [silver].[budget_2018]
 (
     [version]             varchar(50) NULL,
     [region]              varchar(50) NULL,
@@ -20,9 +13,7 @@ CREATE TABLE [silver].[budget2018]
     [month]               varchar(3) NULL,
     [year]                int NULL
 );
-GO
-
-INSERT INTO [silver].[budget2018]
+INSERT INTO [silver].[budget_2018]
 (
     [version],
     [region],
@@ -116,4 +107,3 @@ GROUP BY
         1
     ),
     [month_name];
-GO

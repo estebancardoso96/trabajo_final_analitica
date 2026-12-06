@@ -1,11 +1,6 @@
 USE [base_esteban];
-GO
-
 SET ANSI_NULLS ON;
-GO
 SET QUOTED_IDENTIFIER ON;
-GO
-
 /* REGIONS */
 
 IF OBJECT_ID(N'silver.regions', N'U') IS NULL
@@ -31,8 +26,6 @@ IF NOT EXISTS
     CREATE UNIQUE INDEX UX_silver_regions_current
         ON silver.regions ([state])
         WHERE is_current = 1 AND [state] IS NOT NULL;
-GO
-
 DROP TABLE IF EXISTS #RegionSource;
 
 CREATE TABLE #RegionSource
@@ -131,4 +124,3 @@ BEGIN CATCH
 END CATCH;
 
 DROP TABLE #RegionSource;
-GO

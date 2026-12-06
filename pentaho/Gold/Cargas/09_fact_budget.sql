@@ -15,7 +15,7 @@ CREATE TABLE #BudgetSource
 IF EXISTS
 (
     SELECT 1
-    FROM silver.budget2018 AS budget
+    FROM silver.budget_2018 AS budget
     LEFT JOIN gold.dim_region AS region
         ON region.region_name = budget.region
     WHERE budget.version = 'V2 Final'
@@ -29,7 +29,7 @@ END;
 IF EXISTS
 (
     SELECT 1
-    FROM silver.budget2018 AS budget
+    FROM silver.budget_2018 AS budget
     LEFT JOIN gold.dim_budget_category AS category
         ON category.budget_category = budget.category
     WHERE budget.version = 'V2 Final'
@@ -71,7 +71,7 @@ SELECT
     END,
     MONTH(budget.budget_date),
     YEAR(budget.budget_date)
-FROM silver.budget2018 AS budget
+FROM silver.budget_2018 AS budget
 LEFT JOIN gold.dim_region AS region
     ON region.region_name = budget.region
 LEFT JOIN gold.dim_budget_category AS category
@@ -145,4 +145,3 @@ BEGIN CATCH
 END CATCH;
 
 DROP TABLE #BudgetSource;
-GO
