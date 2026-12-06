@@ -487,7 +487,7 @@
       </attribute>
       <attribute>
         <code>MSSQLUseIntegratedSecurity</code>
-        <attribute>false</attribute>
+        <attribute>true</attribute>
       </attribute>
       <attribute>
         <code>MSSQL_DOUBLE_DECIMAL_SEPARATOR</code>
@@ -521,8 +521,13 @@
   </connection>
   <order>
     <hop>
-      <from>fact_sales</from>
-      <to>budget</to>
+      <from>Generate rows</from>
+      <to>dim_Regions</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>dim_Regions</from>
+      <to>dim_geography</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
@@ -533,16 +538,6 @@
     <hop>
       <from>dim_customers</from>
       <to>dim products</to>
-      <enabled>Y</enabled>
-    </hop>
-    <hop>
-      <from>Generate rows</from>
-      <to>dim_Regions</to>
-      <enabled>Y</enabled>
-    </hop>
-    <hop>
-      <from>dim_Regions</from>
-      <to>dim_geography</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
@@ -563,6 +558,11 @@
     <hop>
       <from>dim_campaign</from>
       <to>fact_sales</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>fact_sales</from>
+      <to>budget</to>
       <enabled>Y</enabled>
     </hop>
   </order>
@@ -610,8 +610,8 @@
       <schema_name/>
     </partitioning>
     <connection>conex</connection>
-    <execute_each_row>Y</execute_each_row>
-    <single_statement>N</single_statement>
+    <execute_each_row>N</execute_each_row>
+    <single_statement>Y</single_statement>
     <replace_variables>N</replace_variables>
     <quoteString>N</quoteString>
     <sql>/* Load the final budget version at date x region x budget category grain. */
@@ -795,8 +795,8 @@ DROP TABLE #BudgetSource;
       <schema_name/>
     </partitioning>
     <connection>conex</connection>
-    <execute_each_row>Y</execute_each_row>
-    <single_statement>N</single_statement>
+    <execute_each_row>N</execute_each_row>
+    <single_statement>Y</single_statement>
     <replace_variables>N</replace_variables>
     <quoteString>N</quoteString>
     <sql>/*
@@ -949,8 +949,8 @@ END CATCH;
       <schema_name/>
     </partitioning>
     <connection>conex</connection>
-    <execute_each_row>Y</execute_each_row>
-    <single_statement>N</single_statement>
+    <execute_each_row>N</execute_each_row>
+    <single_statement>Y</single_statement>
     <replace_variables>N</replace_variables>
     <quoteString>N</quoteString>
     <sql>/*
@@ -974,18 +974,6 @@ IF EXISTS
 )
 BEGIN
     ;THROW 50012, 'The reserved product_id desconocido already exists in Silver.', 1;
-END;
-
-IF EXISTS
-(
-    SELECT 1
-    FROM silver.products AS product
-    LEFT JOIN silver.categories AS category
-        ON category.category_version_id = product.category_version_id
-    WHERE category.category_version_id IS NULL
-)
-BEGIN
-    ;THROW 50006, 'A Silver product references a category version absent from Silver categories.', 1;
 END;
 
 BEGIN TRY
@@ -1017,13 +1005,11 @@ BEGIN TRY
     INSERT INTO gold.dim_products
     (
         product_id,
-        product_category_name,
-        category_version_id
+        product_category_name
     )
     SELECT
         product_id,
-        product_category_name,
-        category_version_id
+        product_category_name
     FROM silver.products;
 
     COMMIT TRANSACTION;
@@ -1133,8 +1119,8 @@ WHERE customer.customer_id IS NOT NULL;
       <schema_name/>
     </partitioning>
     <connection>conex</connection>
-    <execute_each_row>Y</execute_each_row>
-    <single_statement>N</single_statement>
+    <execute_each_row>N</execute_each_row>
+    <single_statement>Y</single_statement>
     <replace_variables>N</replace_variables>
     <quoteString>N</quoteString>
     <sql>/*
@@ -1185,7 +1171,12 @@ BEGIN
     WHERE parent_object_id = OBJECT_ID(N'gold.dim_geography')
       AND name IN (N'uq_geography', N'UQ_gold_dim_geography_location');
 
-    EXEC(N'ALTER TABLE gold.dim_geography DROP CONSTRAINT ' + QUOTENAME(@LegacyConstraint));
+    DECLARE @SQL NVARCHAR(MAX);
+
+    SET @SQL = N'ALTER TABLE gold.dim_geography DROP CONSTRAINT '
+             + QUOTENAME(@LegacyConstraint);
+
+    EXEC sp_executesql @SQL;
 END;
 
 /* Backfill the region key when upgrading an existing Geography table. */
@@ -1473,8 +1464,8 @@ DROP TABLE #GeographyLocations;
       <schema_name/>
     </partitioning>
     <connection>conex</connection>
-    <execute_each_row>Y</execute_each_row>
-    <single_statement>N</single_statement>
+    <execute_each_row>N</execute_each_row>
+    <single_statement>Y</single_statement>
     <replace_variables>N</replace_variables>
     <quoteString>N</quoteString>
     <sql>-- 2. fact_sales
@@ -1576,7 +1567,7 @@ JOIN gold.dim_customers dc
     </partitioning>
     <connection>conex</connection>
     <execute_each_row>N</execute_each_row>
-    <single_statement>N</single_statement>
+    <single_statement>Y</single_statement>
     <replace_variables>N</replace_variables>
     <quoteString>N</quoteString>
     <sql>/* Maintain the shared list of macro regions used by Geography and Budget. */
@@ -1597,7 +1588,7 @@ BEGIN
     INSERT INTO gold.dim_region (id_region, region_name)
     VALUES (-1, 'desconocido');
     SET IDENTITY_INSERT gold.dim_region OFF;
-END;
+END
 
 ;WITH RegionSource AS
 (
@@ -1608,7 +1599,7 @@ END;
     UNION
 
     SELECT region
-    FROM silver.budget2018
+    FROM silver.budget_2018
     WHERE region IS NOT NULL
 )
 INSERT INTO gold.dim_region (region_name)
@@ -1654,7 +1645,7 @@ WHERE NOT EXISTS
     </partitioning>
     <connection>conex</connection>
     <execute_each_row>N</execute_each_row>
-    <single_statement>N</single_statement>
+    <single_statement>Y</single_statement>
     <replace_variables>N</replace_variables>
     <quoteString>N</quoteString>
     <sql>/* Maintain the shared budget-category vocabulary for categories and budget. */
@@ -1667,7 +1658,7 @@ BEGIN
         budget_category varchar(200) NOT NULL
             CONSTRAINT UQ_gold_dim_budget_category_name UNIQUE
     );
-END;
+END
 
 
 IF NOT EXISTS
@@ -1679,7 +1670,7 @@ BEGIN
     INSERT INTO gold.dim_budget_category (id_budget_category, budget_category)
     VALUES (-1, 'Unmapped');
     SET IDENTITY_INSERT gold.dim_budget_category OFF;
-END;
+END
 
 ;WITH BudgetCategorySource AS
 (
@@ -1690,7 +1681,7 @@ END;
     UNION
 
     SELECT category
-    FROM silver.budget2018
+    FROM silver.budget_2018
     WHERE category IS NOT NULL
 )
 INSERT INTO gold.dim_budget_category (budget_category)
@@ -1737,7 +1728,7 @@ WHERE source.budget_category &lt;&gt; 'Unmapped'
     </partitioning>
     <connection>conex</connection>
     <execute_each_row>N</execute_each_row>
-    <single_statement>N</single_statement>
+    <single_statement>Y</single_statement>
     <replace_variables>N</replace_variables>
     <quoteString>N</quoteString>
     <sql>/* One Gold row per campaign_id, with campaign dates kept in the bridge. */

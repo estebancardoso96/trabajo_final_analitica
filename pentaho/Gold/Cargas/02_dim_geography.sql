@@ -21,7 +21,6 @@ BEGIN
             FOREIGN KEY (id_region) REFERENCES gold.dim_region (id_region)
     );
 END;
-GO
 
 /* Upgrade the earlier Type 1 table while preserving its surrogate IDs. */
 IF COL_LENGTH(N'gold.dim_geography', N'valid_from') IS NULL
@@ -47,9 +46,13 @@ BEGIN
     WHERE parent_object_id = OBJECT_ID(N'gold.dim_geography')
       AND name IN (N'uq_geography', N'UQ_gold_dim_geography_location');
 
-    EXEC(N'ALTER TABLE gold.dim_geography DROP CONSTRAINT ' + QUOTENAME(@LegacyConstraint));
+    DECLARE @SQL NVARCHAR(MAX);
+
+    SET @SQL = N'ALTER TABLE gold.dim_geography DROP CONSTRAINT '
+             + QUOTENAME(@LegacyConstraint);
+
+    EXEC sp_executesql @SQL;
 END;
-GO
 
 /* Backfill the region key when upgrading an existing Geography table. */
 UPDATE geography
@@ -78,7 +81,6 @@ IF NOT EXISTS
     ALTER TABLE gold.dim_geography
         ADD CONSTRAINT FK_gold_dim_geography_region
         FOREIGN KEY (id_region) REFERENCES gold.dim_region (id_region);
-GO
 
 /* Seed the unknown geography and initialize SCD2 metadata for existing rows. */
 IF NOT EXISTS (SELECT 1 FROM gold.dim_geography WHERE id_geography = -1)
@@ -150,7 +152,6 @@ IF NOT EXISTS
     CREATE UNIQUE INDEX UX_gold_dim_geography_current
         ON gold.dim_geography (zip_code, city, state)
         WHERE is_current = 1;
-GO
 
 DROP TABLE IF EXISTS #GeographyLocations;
 DROP TABLE IF EXISTS #GeographySource;
@@ -304,4 +305,3 @@ END CATCH;
 
 DROP TABLE #GeographySource;
 DROP TABLE #GeographyLocations;
-GO

@@ -21,18 +21,6 @@ BEGIN
     ;THROW 50012, 'The reserved product_id desconocido already exists in Silver.', 1;
 END;
 
-IF EXISTS
-(
-    SELECT 1
-    FROM silver.products AS product
-    LEFT JOIN silver.categories AS category
-        ON category.category_version_id = product.category_version_id
-    WHERE category.category_version_id IS NULL
-)
-BEGIN
-    ;THROW 50006, 'A Silver product references a category version absent from Silver categories.', 1;
-END;
-
 BEGIN TRY
     BEGIN TRANSACTION;
 
@@ -62,13 +50,11 @@ BEGIN TRY
     INSERT INTO gold.dim_products
     (
         product_id,
-        product_category_name,
-        category_version_id
+        product_category_name
     )
     SELECT
         product_id,
-        product_category_name,
-        category_version_id
+        product_category_name
     FROM silver.products;
 
     COMMIT TRANSACTION;

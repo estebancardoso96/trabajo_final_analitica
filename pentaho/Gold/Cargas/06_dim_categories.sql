@@ -75,18 +75,34 @@ BEGIN TRY
     LEFT JOIN gold.dim_budget_category AS budget_category
         ON budget_category.budget_category = COALESCE(category.budget_category, 'Unmapped');
 
-    /* Gold products carry Silver's category-version key unchanged. */
+    /* Resolve product categories here; Silver products stores only the natural category name. */
     IF OBJECT_ID(N'gold.dim_products', N'U') IS NOT NULL
     BEGIN
         EXEC(N'ALTER TABLE gold.dim_products
               ALTER COLUMN category_version_id bigint NULL;');
 
+        IF EXISTS
+        (
+            SELECT 1
+            FROM silver.products AS product
+            LEFT JOIN gold.dim_categories AS category
+                ON category.olist_category = product.product_category_name
+               AND category.is_current = 1
+            WHERE category.category_version_id IS NULL
+        )
+        BEGIN
+            ;THROW 50006, 'A Silver product category has no current Gold category mapping.', 1;
+        END;
+
         EXEC(N'
             UPDATE gold_product
-            SET category_version_id = silver_product.category_version_id
+            SET category_version_id = category.category_version_id
             FROM gold.dim_products AS gold_product
             INNER JOIN silver.products AS silver_product
-                ON silver_product.product_id = gold_product.product_id;');
+                ON silver_product.product_id = gold_product.product_id
+            INNER JOIN gold.dim_categories AS category
+                ON category.olist_category = silver_product.product_category_name
+               AND category.is_current = 1;');
 
         EXEC(N'
             IF EXISTS
