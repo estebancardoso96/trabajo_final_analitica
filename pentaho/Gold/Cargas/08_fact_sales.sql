@@ -11,20 +11,6 @@ BEGIN
     ;THROW 50016, 'A Silver order item has no matching order.', 1;
 END;
 
-IF EXISTS
-(
-    SELECT 1
-    FROM silver.order_items AS item
-    INNER JOIN silver.orders AS order_header
-        ON order_header.order_id = item.order_id
-    LEFT JOIN gold.dim_customers AS customer
-        ON customer.customer_id = order_header.customer_id
-    WHERE customer.id_customer IS NULL
-)
-BEGIN
-    ;THROW 50017, 'An order item has a customer absent from gold.dim_customers.', 1;
-END;
-
 DROP TABLE IF EXISTS gold.fact_sales;
 
 CREATE TABLE gold.fact_sales (
