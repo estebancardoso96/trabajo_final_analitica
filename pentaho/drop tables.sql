@@ -2,7 +2,7 @@ USE [base_esteban];
 SET NOCOUNT ON;
 
 /*
-    Drops every user table in bronze, silver, and gold.
+    Drops every user table in bronze, silver, gold, and errors.
     Tables are selected child-first: a table is dropped only after all tables
     with foreign keys referencing it have been dropped. The schemas remain.
 */
@@ -27,7 +27,7 @@ BEGIN TRY
         FROM sys.tables AS target_table
         INNER JOIN sys.schemas AS target_schema
             ON target_schema.schema_id = target_table.schema_id
-        WHERE target_schema.name IN (N'gold', N'silver', N'bronze')
+        WHERE target_schema.name IN (N'gold', N'silver', N'bronze', N'errors')
           AND NOT EXISTS
           (
               SELECT 1
@@ -38,12 +38,13 @@ BEGIN TRY
                   ON child_schema.schema_id = child_table.schema_id
               WHERE foreign_key.referenced_object_id = target_table.object_id
                 AND child_table.object_id <> target_table.object_id
-                AND child_schema.name IN (N'gold', N'silver', N'bronze')
+                AND child_schema.name IN (N'gold', N'silver', N'bronze', N'errors')
           )
         ORDER BY CASE target_schema.name
                      WHEN N'gold' THEN 1
                      WHEN N'silver' THEN 2
-                     ELSE 3
+                     WHEN N'bronze' THEN 3
+                     ELSE 4
                  END,
                  target_table.name;
 
@@ -55,7 +56,7 @@ BEGIN TRY
                 FROM sys.tables AS remaining_table
                 INNER JOIN sys.schemas AS remaining_schema
                     ON remaining_schema.schema_id = remaining_table.schema_id
-                WHERE remaining_schema.name IN (N'gold', N'silver', N'bronze')
+                WHERE remaining_schema.name IN (N'gold', N'silver', N'bronze', N'errors')
             )
             BEGIN
                 ;THROW 50001, 'No se pudo determinar el orden de borrado de las tablas restantes; revise las FK.', 1;

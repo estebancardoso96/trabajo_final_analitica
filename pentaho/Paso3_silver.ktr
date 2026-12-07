@@ -1074,11 +1074,7 @@ SELECT
     [order_item_id],
     NULLIF(LTRIM(RTRIM([product_id])), ''),
     NULLIF(LTRIM(RTRIM([seller_id])), ''),
-    CASE
-        WHEN [shipping_limit_date] = '19000101' THEN NULL
-        WHEN YEAR([shipping_limit_date]) = 2081 THEN DATEADD(YEAR, -63, [shipping_limit_date])
-        ELSE [shipping_limit_date]
-    END,
+    [shipping_limit_date],
     [price],
     [freight_value]
 FROM [bronze].[order_items];</sql>
@@ -1154,31 +1150,11 @@ SELECT
         WHEN LOWER(LTRIM(RTRIM([order_status]))) IN ('canceled', 'cancelled') THEN 'canceled'
         ELSE LOWER(LTRIM(RTRIM([order_status])))
     END,
-    CASE
-        WHEN [order_purchase_timestamp] = '19000101' THEN NULL
-        WHEN YEAR([order_purchase_timestamp]) = 2081 THEN DATEADD(YEAR, -63, [order_purchase_timestamp])
-        ELSE [order_purchase_timestamp]
-    END,
-    CASE
-        WHEN [order_approved_at] = '19000101' THEN NULL
-        WHEN YEAR([order_approved_at]) = 2081 THEN DATEADD(YEAR, -63, [order_approved_at])
-        ELSE [order_approved_at]
-    END,
-    CASE
-        WHEN [order_delivered_carrier_date] = '19000101' THEN NULL
-        WHEN YEAR([order_delivered_carrier_date]) = 2081 THEN DATEADD(YEAR, -63, [order_delivered_carrier_date])
-        ELSE [order_delivered_carrier_date]
-    END,
-    CASE
-        WHEN [order_delivered_customer_date] = '19000101' THEN NULL
-        WHEN YEAR([order_delivered_customer_date]) = 2081 THEN DATEADD(YEAR, -63, [order_delivered_customer_date])
-        ELSE [order_delivered_customer_date]
-    END,
-    CASE
-        WHEN [order_estimated_delivery_date] = '19000101' THEN NULL
-        WHEN YEAR([order_estimated_delivery_date]) = 2081 THEN DATEADD(YEAR, -63, [order_estimated_delivery_date])
-        ELSE [order_estimated_delivery_date]
-    END
+    [order_purchase_timestamp],
+    [order_approved_at],
+    [order_delivered_carrier_date],
+    [order_delivered_customer_date],
+    [order_estimated_delivery_date]
 FROM [bronze].[orders];</sql>
     <set_params>N</set_params>
     <insert_field/>

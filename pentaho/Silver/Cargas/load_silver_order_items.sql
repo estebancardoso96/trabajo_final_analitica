@@ -30,11 +30,7 @@ SELECT
     [order_item_id],
     NULLIF(LTRIM(RTRIM([product_id])), ''),
     NULLIF(LTRIM(RTRIM([seller_id])), ''),
-    CASE
-        WHEN [shipping_limit_date] = '19000101' THEN NULL
-        WHEN YEAR([shipping_limit_date]) = 2081 THEN DATEADD(YEAR, -63, [shipping_limit_date])
-        ELSE [shipping_limit_date]
-    END,
+    [shipping_limit_date],
     [price],
     [freight_value]
 FROM [bronze].[order_items];
