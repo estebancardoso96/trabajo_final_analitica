@@ -415,11 +415,11 @@
     <entry>
       <name>Gold</name>
       <description/>
-      <type>TRANS</type>
+      <type>JOB</type>
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
-      <filename>C:/Code/trabajo_final_analitica/pentaho/Paso4_Gold.ktr</filename>
+      <filename>C:/Code/trabajo_final_analitica/pentaho/Paso4_GoldBruno.kjb</filename>
       <transname/>
       <arg_from_previous>N</arg_from_previous>
       <params_from_previous>N</params_from_previous>
