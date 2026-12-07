@@ -12,10 +12,6 @@
 8. `08_fact_sales.sql`
 9. `09_fact_budget.sql`
 
-## Pendiente
-
-- `gold.sql` se conserva como referencia, pero esta desactualizado respecto de las cargas individuales de `Gold/Cargas`. No usarlo como proceso vigente.
-
 ## Fuera del alcance actual
 
 - `dim_date` y `bridge_campaign_date` no forman parte de estas nueve cargas. Ninguna de las cargas actuales depende de ellas; las fechas diarias de campaña permanecen en Silver.
