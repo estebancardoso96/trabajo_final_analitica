@@ -1249,11 +1249,11 @@ DROP TABLE #CampaignSource;</sql>
       <type>SQL</type>
       <attributes/>
       <sql>-- 2. fact_sales
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N&apos;silver.orders&apos;) AND name = N&apos;IX_silver_orders_order_id&apos;)
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'silver.orders') AND name = N'IX_silver_orders_order_id')
     CREATE INDEX IX_silver_orders_order_id
         ON silver.orders (order_id) INCLUDE (customer_id, order_status, order_purchase_timestamp);
 
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N&apos;silver.order_items&apos;) AND name = N&apos;IX_silver_order_items_order_id&apos;)
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'silver.order_items') AND name = N'IX_silver_order_items_order_id')
     CREATE INDEX IX_silver_order_items_order_id
         ON silver.order_items (order_id) INCLUDE (order_item_id, product_id, price, freight_value);
 
@@ -1266,13 +1266,13 @@ IF EXISTS
     WHERE order_header.order_id IS NULL
 )
 BEGIN
-    ;THROW 50016, &apos;A Silver order item has no matching order.&apos;, 1;
+    ;THROW 50016, 'A Silver order item has no matching order.', 1;
 END;
 
-IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N&apos;errors&apos;)
-    EXEC(N&apos;CREATE SCHEMA [errors]&apos;);
+IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'errors')
+    EXEC(N'CREATE SCHEMA [errors]');
 
-IF OBJECT_ID(N&apos;errors.fact_sales&apos;, N&apos;U&apos;) IS NULL
+IF OBJECT_ID(N'errors.fact_sales', N'U') IS NULL
 BEGIN
     CREATE TABLE errors.fact_sales
     (
@@ -1316,10 +1316,10 @@ BEGIN TRY
         SYSUTCDATETIME(),
         CASE
             WHEN YEAR(order_header.order_purchase_timestamp) = 1900
-                THEN &apos;PURCHASE_DATE_YEAR_1900&apos;
-            WHEN order_header.order_purchase_timestamp &gt;= &apos;20190101&apos;
-                THEN &apos;PURCHASE_DATE_AFTER_2018&apos;
-            ELSE &apos;CUSTOMER_NOT_IN_GOLD_DIMENSION&apos;
+                THEN 'PURCHASE_DATE_YEAR_1900'
+            WHEN order_header.order_purchase_timestamp >= '20190101'
+                THEN 'PURCHASE_DATE_AFTER_2018'
+            ELSE 'CUSTOMER_NOT_IN_GOLD_DIMENSION'
         END,
         item.order_id,
         item.order_item_id,
@@ -1337,12 +1337,12 @@ BEGIN TRY
     (
         SELECT TOP (1) source_order.order_purchase_timestamp
         FROM bronze.orders AS source_order
-        WHERE NULLIF(LTRIM(RTRIM(source_order.order_id)), &apos;&apos;) = order_header.order_id
+        WHERE NULLIF(LTRIM(RTRIM(source_order.order_id)), '') = order_header.order_id
     ) AS bronze_order
     LEFT JOIN gold.dim_customers AS customer
         ON customer.customer_id = order_header.customer_id
     WHERE YEAR(order_header.order_purchase_timestamp) = 1900
-       OR order_header.order_purchase_timestamp &gt;= &apos;20190101&apos;
+       OR order_header.order_purchase_timestamp >= '20190101'
        OR customer.id_customer IS NULL;
 
     DROP TABLE IF EXISTS gold.fact_sales;
@@ -1392,7 +1392,7 @@ BEGIN TRY
     (
         SELECT TOP (1) source_order.order_purchase_timestamp
         FROM bronze.orders AS source_order
-        WHERE NULLIF(LTRIM(RTRIM(source_order.order_id)), &apos;&apos;) = order_header.order_id
+        WHERE NULLIF(LTRIM(RTRIM(source_order.order_id)), '') = order_header.order_id
     ) AS bronze_order
     LEFT JOIN gold.dim_products AS product
         ON product.product_id = item.product_id
@@ -1400,12 +1400,12 @@ BEGIN TRY
         ON customer.customer_id = order_header.customer_id
     WHERE order_header.order_purchase_timestamp IS NULL
        OR (YEAR(order_header.order_purchase_timestamp) &lt;&gt; 1900
-           AND order_header.order_purchase_timestamp &lt; &apos;20190101&apos;);
+           AND order_header.order_purchase_timestamp &lt; '20190101');
 
     COMMIT TRANSACTION;
 END TRY
 BEGIN CATCH
-    IF @@TRANCOUNT &gt; 0 ROLLBACK TRANSACTION;
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
     THROW;
 END CATCH;
 </sql>
