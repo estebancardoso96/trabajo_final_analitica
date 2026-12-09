@@ -1269,6 +1269,19 @@ BEGIN
     ;THROW 50016, 'A Silver order item has no matching order.', 1;
 END;
 
+/* Clean and index the Bronze order IDs once for the rejected-row lookup. */
+DROP TABLE IF EXISTS #bronze_orders;
+
+SELECT
+    CAST(NULLIF(LTRIM(RTRIM(order_id)), '') AS varchar(32)) AS order_id,
+    MIN(order_purchase_timestamp) AS order_purchase_timestamp
+INTO #bronze_orders
+FROM bronze.orders
+GROUP BY CAST(NULLIF(LTRIM(RTRIM(order_id)), '') AS varchar(32));
+
+CREATE CLUSTERED INDEX IX_tmp_bronze_orders
+    ON #bronze_orders (order_id);
+
 IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'errors')
     EXEC(N'CREATE SCHEMA [errors]');
 
@@ -1317,7 +1330,7 @@ BEGIN TRY
         CASE
             WHEN YEAR(order_header.order_purchase_timestamp) = 1900
                 THEN 'PURCHASE_DATE_YEAR_1900'
-            WHEN order_header.order_purchase_timestamp >= '20190101'
+            WHEN order_header.order_purchase_timestamp &gt;= '20190101'
                 THEN 'PURCHASE_DATE_AFTER_2018'
             ELSE 'CUSTOMER_NOT_IN_GOLD_DIMENSION'
         END,
@@ -1333,16 +1346,12 @@ BEGIN TRY
     FROM silver.order_items AS item
     INNER JOIN silver.orders AS order_header
         ON order_header.order_id = item.order_id
-    OUTER APPLY
-    (
-        SELECT TOP (1) source_order.order_purchase_timestamp
-        FROM bronze.orders AS source_order
-        WHERE NULLIF(LTRIM(RTRIM(source_order.order_id)), '') = order_header.order_id
-    ) AS bronze_order
+    LEFT JOIN #bronze_orders AS bronze_order
+        ON bronze_order.order_id = order_header.order_id
     LEFT JOIN gold.dim_customers AS customer
         ON customer.customer_id = order_header.customer_id
     WHERE YEAR(order_header.order_purchase_timestamp) = 1900
-       OR order_header.order_purchase_timestamp >= '20190101'
+       OR order_header.order_purchase_timestamp &gt;= '20190101'
        OR customer.id_customer IS NULL;
 
     DROP TABLE IF EXISTS gold.fact_sales;
@@ -1388,12 +1397,6 @@ BEGIN TRY
     FROM silver.order_items AS item
     INNER JOIN silver.orders AS order_header
         ON order_header.order_id = item.order_id
-    OUTER APPLY
-    (
-        SELECT TOP (1) source_order.order_purchase_timestamp
-        FROM bronze.orders AS source_order
-        WHERE NULLIF(LTRIM(RTRIM(source_order.order_id)), '') = order_header.order_id
-    ) AS bronze_order
     LEFT JOIN gold.dim_products AS product
         ON product.product_id = item.product_id
     INNER JOIN gold.dim_customers AS customer
@@ -1405,10 +1408,11 @@ BEGIN TRY
     COMMIT TRANSACTION;
 END TRY
 BEGIN CATCH
-    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    IF @@TRANCOUNT &gt; 0 ROLLBACK TRANSACTION;
     THROW;
 END CATCH;
-</sql>
+
+DROP TABLE IF EXISTS #bronze_orders;</sql>
       <useVariableSubstitution>F</useVariableSubstitution>
       <sqlfromfile>F</sqlfromfile>
       <sqlfilename/>

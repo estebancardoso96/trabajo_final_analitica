@@ -415,7 +415,7 @@
     <entry>
       <name>Gold</name>
       <description/>
-      <type>TRANS</type>
+      <type>JOB</type>
       <attributes/>
       <specification_method>filename</specification_method>
       <trans_object_id/>
