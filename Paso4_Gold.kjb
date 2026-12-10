@@ -1,0 +1,1575 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<job>
+  <name>Paso4_Gold</name>
+  <description/>
+  <extended_description/>
+  <job_version/>
+  <directory>/</directory>
+  <created_user>-</created_user>
+  <created_date>2026/12/06 10:50:57.052</created_date>
+  <modified_user>-</modified_user>
+  <modified_date>2026/12/06 10:50:57.052</modified_date>
+  <parameters>
+    </parameters>
+  <connection>
+    <name>conex</name>
+    <server>localhost</server>
+    <type>MSSQLNATIVE</type>
+    <access>Native</access>
+    <database>base_esteban</database>
+    <port>1433</port>
+    <username/>
+    <password>Encrypted </password>
+    <servername/>
+    <data_tablespace/>
+    <index_tablespace/>
+    <attributes>
+      <attribute>
+        <code>EXTRA_OPTION_MSSQLNATIVE.trustServerCertificate</code>
+        <attribute>true</attribute>
+      </attribute>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_LOWERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>FORCE_IDENTIFIERS_TO_UPPERCASE</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>IS_CLUSTERED</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>MSSQLUseIntegratedSecurity</code>
+        <attribute>true</attribute>
+      </attribute>
+      <attribute>
+        <code>MSSQL_DOUBLE_DECIMAL_SEPARATOR</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>PORT_NUMBER</code>
+        <attribute>1433</attribute>
+      </attribute>
+      <attribute>
+        <code>PRESERVE_RESERVED_WORD_CASE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>QUOTE_ALL_FIELDS</code>
+        <attribute>N</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_BOOLEAN_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>SUPPORTS_TIMESTAMP_DATA_TYPE</code>
+        <attribute>Y</attribute>
+      </attribute>
+      <attribute>
+        <code>USE_POOLING</code>
+        <attribute>N</attribute>
+      </attribute>
+    </attributes>
+  </connection>
+  <slaveservers>
+    </slaveservers>
+  <job-log-table>
+    <connection/>
+    <schema/>
+    <table/>
+    <size_limit_lines/>
+    <interval/>
+    <timeout_days/>
+    <field>
+      <id>ID_JOB</id>
+      <enabled>Y</enabled>
+      <name>ID_JOB</name>
+    </field>
+    <field>
+      <id>CHANNEL_ID</id>
+      <enabled>Y</enabled>
+      <name>CHANNEL_ID</name>
+    </field>
+    <field>
+      <id>JOBNAME</id>
+      <enabled>Y</enabled>
+      <name>JOBNAME</name>
+    </field>
+    <field>
+      <id>STATUS</id>
+      <enabled>Y</enabled>
+      <name>STATUS</name>
+    </field>
+    <field>
+      <id>LINES_READ</id>
+      <enabled>Y</enabled>
+      <name>LINES_READ</name>
+    </field>
+    <field>
+      <id>LINES_WRITTEN</id>
+      <enabled>Y</enabled>
+      <name>LINES_WRITTEN</name>
+    </field>
+    <field>
+      <id>LINES_UPDATED</id>
+      <enabled>Y</enabled>
+      <name>LINES_UPDATED</name>
+    </field>
+    <field>
+      <id>LINES_INPUT</id>
+      <enabled>Y</enabled>
+      <name>LINES_INPUT</name>
+    </field>
+    <field>
+      <id>LINES_OUTPUT</id>
+      <enabled>Y</enabled>
+      <name>LINES_OUTPUT</name>
+    </field>
+    <field>
+      <id>LINES_REJECTED</id>
+      <enabled>Y</enabled>
+      <name>LINES_REJECTED</name>
+    </field>
+    <field>
+      <id>ERRORS</id>
+      <enabled>Y</enabled>
+      <name>ERRORS</name>
+    </field>
+    <field>
+      <id>STARTDATE</id>
+      <enabled>Y</enabled>
+      <name>STARTDATE</name>
+    </field>
+    <field>
+      <id>ENDDATE</id>
+      <enabled>Y</enabled>
+      <name>ENDDATE</name>
+    </field>
+    <field>
+      <id>LOGDATE</id>
+      <enabled>Y</enabled>
+      <name>LOGDATE</name>
+    </field>
+    <field>
+      <id>DEPDATE</id>
+      <enabled>Y</enabled>
+      <name>DEPDATE</name>
+    </field>
+    <field>
+      <id>REPLAYDATE</id>
+      <enabled>Y</enabled>
+      <name>REPLAYDATE</name>
+    </field>
+    <field>
+      <id>LOG_FIELD</id>
+      <enabled>Y</enabled>
+      <name>LOG_FIELD</name>
+    </field>
+    <field>
+      <id>EXECUTING_SERVER</id>
+      <enabled>N</enabled>
+      <name>EXECUTING_SERVER</name>
+    </field>
+    <field>
+      <id>EXECUTING_USER</id>
+      <enabled>N</enabled>
+      <name>EXECUTING_USER</name>
+    </field>
+    <field>
+      <id>START_JOB_ENTRY</id>
+      <enabled>N</enabled>
+      <name>START_JOB_ENTRY</name>
+    </field>
+    <field>
+      <id>CLIENT</id>
+      <enabled>N</enabled>
+      <name>CLIENT</name>
+    </field>
+  </job-log-table>
+  <jobentry-log-table>
+    <connection/>
+    <schema/>
+    <table/>
+    <timeout_days/>
+    <field>
+      <id>ID_BATCH</id>
+      <enabled>Y</enabled>
+      <name>ID_BATCH</name>
+    </field>
+    <field>
+      <id>CHANNEL_ID</id>
+      <enabled>Y</enabled>
+      <name>CHANNEL_ID</name>
+    </field>
+    <field>
+      <id>LOG_DATE</id>
+      <enabled>Y</enabled>
+      <name>LOG_DATE</name>
+    </field>
+    <field>
+      <id>JOBNAME</id>
+      <enabled>Y</enabled>
+      <name>TRANSNAME</name>
+    </field>
+    <field>
+      <id>JOBENTRYNAME</id>
+      <enabled>Y</enabled>
+      <name>STEPNAME</name>
+    </field>
+    <field>
+      <id>LINES_READ</id>
+      <enabled>Y</enabled>
+      <name>LINES_READ</name>
+    </field>
+    <field>
+      <id>LINES_WRITTEN</id>
+      <enabled>Y</enabled>
+      <name>LINES_WRITTEN</name>
+    </field>
+    <field>
+      <id>LINES_UPDATED</id>
+      <enabled>Y</enabled>
+      <name>LINES_UPDATED</name>
+    </field>
+    <field>
+      <id>LINES_INPUT</id>
+      <enabled>Y</enabled>
+      <name>LINES_INPUT</name>
+    </field>
+    <field>
+      <id>LINES_OUTPUT</id>
+      <enabled>Y</enabled>
+      <name>LINES_OUTPUT</name>
+    </field>
+    <field>
+      <id>LINES_REJECTED</id>
+      <enabled>Y</enabled>
+      <name>LINES_REJECTED</name>
+    </field>
+    <field>
+      <id>ERRORS</id>
+      <enabled>Y</enabled>
+      <name>ERRORS</name>
+    </field>
+    <field>
+      <id>RESULT</id>
+      <enabled>Y</enabled>
+      <name>RESULT</name>
+    </field>
+    <field>
+      <id>NR_RESULT_ROWS</id>
+      <enabled>Y</enabled>
+      <name>NR_RESULT_ROWS</name>
+    </field>
+    <field>
+      <id>NR_RESULT_FILES</id>
+      <enabled>Y</enabled>
+      <name>NR_RESULT_FILES</name>
+    </field>
+    <field>
+      <id>LOG_FIELD</id>
+      <enabled>N</enabled>
+      <name>LOG_FIELD</name>
+    </field>
+    <field>
+      <id>COPY_NR</id>
+      <enabled>N</enabled>
+      <name>COPY_NR</name>
+    </field>
+  </jobentry-log-table>
+  <channel-log-table>
+    <connection/>
+    <schema/>
+    <table/>
+    <timeout_days/>
+    <field>
+      <id>ID_BATCH</id>
+      <enabled>Y</enabled>
+      <name>ID_BATCH</name>
+    </field>
+    <field>
+      <id>CHANNEL_ID</id>
+      <enabled>Y</enabled>
+      <name>CHANNEL_ID</name>
+    </field>
+    <field>
+      <id>LOG_DATE</id>
+      <enabled>Y</enabled>
+      <name>LOG_DATE</name>
+    </field>
+    <field>
+      <id>LOGGING_OBJECT_TYPE</id>
+      <enabled>Y</enabled>
+      <name>LOGGING_OBJECT_TYPE</name>
+    </field>
+    <field>
+      <id>OBJECT_NAME</id>
+      <enabled>Y</enabled>
+      <name>OBJECT_NAME</name>
+    </field>
+    <field>
+      <id>OBJECT_COPY</id>
+      <enabled>Y</enabled>
+      <name>OBJECT_COPY</name>
+    </field>
+    <field>
+      <id>REPOSITORY_DIRECTORY</id>
+      <enabled>Y</enabled>
+      <name>REPOSITORY_DIRECTORY</name>
+    </field>
+    <field>
+      <id>FILENAME</id>
+      <enabled>Y</enabled>
+      <name>FILENAME</name>
+    </field>
+    <field>
+      <id>OBJECT_ID</id>
+      <enabled>Y</enabled>
+      <name>OBJECT_ID</name>
+    </field>
+    <field>
+      <id>OBJECT_REVISION</id>
+      <enabled>Y</enabled>
+      <name>OBJECT_REVISION</name>
+    </field>
+    <field>
+      <id>PARENT_CHANNEL_ID</id>
+      <enabled>Y</enabled>
+      <name>PARENT_CHANNEL_ID</name>
+    </field>
+    <field>
+      <id>ROOT_CHANNEL_ID</id>
+      <enabled>Y</enabled>
+      <name>ROOT_CHANNEL_ID</name>
+    </field>
+  </channel-log-table>
+  <pass_batchid>N</pass_batchid>
+  <shared_objects_file/>
+  <entries>
+    <entry>
+      <name>Start</name>
+      <description/>
+      <type>SPECIAL</type>
+      <attributes/>
+      <start>Y</start>
+      <dummy>N</dummy>
+      <repeat>N</repeat>
+      <schedulerType>0</schedulerType>
+      <intervalSeconds>0</intervalSeconds>
+      <intervalMinutes>60</intervalMinutes>
+      <hour>12</hour>
+      <minutes>0</minutes>
+      <weekDay>1</weekDay>
+      <DayOfMonth>1</DayOfMonth>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>128</xloc>
+      <yloc>240</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>dim_regions</name>
+      <description/>
+      <type>SQL</type>
+      <attributes/>
+      <sql>/* Maintain the shared list of macro regions used by Geography and Budget. */
+IF OBJECT_ID(N'gold.dim_region', N'U') IS NULL
+BEGIN
+    CREATE TABLE gold.dim_region
+    (
+        id_region int IDENTITY(1,1) NOT NULL
+            CONSTRAINT PK_gold_dim_region PRIMARY KEY,
+        region_name varchar(50) NOT NULL
+            CONSTRAINT UQ_gold_dim_region_region_name UNIQUE
+    );
+END;
+
+IF NOT EXISTS (SELECT 1 FROM gold.dim_region WHERE id_region = -1)
+BEGIN
+    SET IDENTITY_INSERT gold.dim_region ON;
+    INSERT INTO gold.dim_region (id_region, region_name)
+    VALUES (-1, 'desconocido');
+    SET IDENTITY_INSERT gold.dim_region OFF;
+END
+
+;WITH RegionSource AS
+(
+    SELECT region AS region_name
+    FROM silver.regions
+    WHERE region IS NOT NULL
+
+    UNION
+
+    SELECT region
+    FROM silver.budget_2018
+    WHERE region IS NOT NULL
+)
+INSERT INTO gold.dim_region (region_name)
+SELECT source.region_name
+FROM RegionSource AS source
+WHERE NOT EXISTS
+(
+    SELECT 1
+    FROM gold.dim_region AS target
+    WHERE target.region_name = source.region_name
+);</sql>
+      <useVariableSubstitution>F</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename/>
+      <sendOneStatement>T</sendOneStatement>
+      <connection>conex</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>256</xloc>
+      <yloc>240</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>dim_geography</name>
+      <description/>
+      <type>SQL</type>
+      <attributes/>
+      <sql>/*
+    Load gold.dim_geography as SCD2 after 01_dim_region.sql.
+    Region versions and their validity timestamps come from silver.regions.
+    Each version also references the shared gold.dim_region dimension.
+*/
+IF OBJECT_ID(N'gold.dim_geography', N'U') IS NULL
+BEGIN
+    CREATE TABLE gold.dim_geography
+    (
+        id_geography int IDENTITY(1,1) NOT NULL CONSTRAINT PK_gold_dim_geography PRIMARY KEY,
+        zip_code char(5) NOT NULL,
+        city varchar(100) NOT NULL,
+        state char(2) NOT NULL,
+        id_region int NOT NULL,
+        region varchar(50) NOT NULL,
+        valid_from datetime2(7) NOT NULL,
+        valid_to datetime2(7) NULL,
+        is_current bit NOT NULL,
+        CONSTRAINT UQ_gold_dim_geography_version UNIQUE (zip_code, city, state, valid_from),
+        CONSTRAINT FK_gold_dim_geography_region
+            FOREIGN KEY (id_region) REFERENCES gold.dim_region (id_region)
+    );
+END;
+
+/* Upgrade the earlier Type 1 table while preserving its surrogate IDs. */
+IF COL_LENGTH(N'gold.dim_geography', N'valid_from') IS NULL
+    ALTER TABLE gold.dim_geography ADD valid_from datetime2(7) NULL;
+IF COL_LENGTH(N'gold.dim_geography', N'valid_to') IS NULL
+    ALTER TABLE gold.dim_geography ADD valid_to datetime2(7) NULL;
+IF COL_LENGTH(N'gold.dim_geography', N'is_current') IS NULL
+    ALTER TABLE gold.dim_geography ADD is_current bit NULL;
+IF COL_LENGTH(N'gold.dim_geography', N'id_region') IS NULL
+    ALTER TABLE gold.dim_geography ADD id_region int NULL;
+
+DECLARE @LegacyConstraint sysname;
+WHILE EXISTS
+(
+    SELECT 1
+    FROM sys.key_constraints
+    WHERE parent_object_id = OBJECT_ID(N'gold.dim_geography')
+      AND name IN (N'uq_geography', N'UQ_gold_dim_geography_location')
+)
+BEGIN
+    SELECT TOP (1) @LegacyConstraint = name
+    FROM sys.key_constraints
+    WHERE parent_object_id = OBJECT_ID(N'gold.dim_geography')
+      AND name IN (N'uq_geography', N'UQ_gold_dim_geography_location');
+
+    DECLARE @SQL NVARCHAR(MAX);
+
+    SET @SQL = N'ALTER TABLE gold.dim_geography DROP CONSTRAINT '
+             + QUOTENAME(@LegacyConstraint);
+
+    EXEC sp_executesql @SQL;
+END;
+
+/* Backfill the region key when upgrading an existing Geography table. */
+UPDATE geography
+SET id_region = COALESCE(region_dimension.id_region, -1)
+FROM gold.dim_geography AS geography
+LEFT JOIN gold.dim_region AS region_dimension
+    ON region_dimension.region_name = geography.region
+WHERE geography.id_region IS NULL;
+
+IF EXISTS
+(
+    SELECT 1 FROM sys.columns
+    WHERE object_id = OBJECT_ID(N'gold.dim_geography')
+      AND name = N'id_region'
+      AND is_nullable = 1
+)
+    ALTER TABLE gold.dim_geography ALTER COLUMN id_region int NOT NULL;
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.foreign_keys
+    WHERE parent_object_id = OBJECT_ID(N'gold.dim_geography')
+      AND name = N'FK_gold_dim_geography_region'
+)
+    ALTER TABLE gold.dim_geography
+        ADD CONSTRAINT FK_gold_dim_geography_region
+        FOREIGN KEY (id_region) REFERENCES gold.dim_region (id_region);
+
+/* Seed the unknown geography and initialize SCD2 metadata for existing rows. */
+IF NOT EXISTS (SELECT 1 FROM gold.dim_geography WHERE id_geography = -1)
+BEGIN
+    SET IDENTITY_INSERT gold.dim_geography ON;
+    INSERT INTO gold.dim_geography
+        (id_geography, zip_code, city, state, id_region, region, valid_from, valid_to, is_current)
+    VALUES
+        (-1, '00000', 'desconhecido', '--', -1, 'desconhecido', '19000101', NULL, 1);
+    SET IDENTITY_INSERT gold.dim_geography OFF;
+END;
+
+UPDATE geography
+SET valid_from = CASE WHEN geography.id_geography = -1
+                      THEN CONVERT(datetime2(7), '19000101', 112)
+                      ELSE COALESCE(region_version.valid_from, CONVERT(datetime2(7), '19000101', 112))
+                 END,
+    valid_to = CASE WHEN geography.id_geography = -1 THEN NULL ELSE region_version.valid_to END,
+    is_current = CASE WHEN geography.id_geography = -1 THEN 1 ELSE COALESCE(region_version.is_current, 1) END
+FROM gold.dim_geography AS geography
+OUTER APPLY
+(
+    SELECT TOP (1)
+        region.valid_from,
+        region.valid_to,
+        region.is_current
+    FROM silver.regions AS region
+    WHERE region.state = geography.state
+      AND region.region = geography.region
+    ORDER BY CASE WHEN region.is_current = 1 THEN 0 ELSE 1 END,
+             region.valid_from DESC
+) AS region_version
+WHERE geography.valid_from IS NULL
+   OR geography.is_current IS NULL;
+
+IF EXISTS
+(
+    SELECT 1 FROM sys.columns
+    WHERE object_id = OBJECT_ID(N'gold.dim_geography')
+      AND name = N'valid_from'
+      AND is_nullable = 1
+)
+    ALTER TABLE gold.dim_geography ALTER COLUMN valid_from datetime2(7) NOT NULL;
+
+IF EXISTS
+(
+    SELECT 1 FROM sys.columns
+    WHERE object_id = OBJECT_ID(N'gold.dim_geography')
+      AND name = N'is_current'
+      AND is_nullable = 1
+)
+    ALTER TABLE gold.dim_geography ALTER COLUMN is_current bit NOT NULL;
+
+IF NOT EXISTS
+(
+    SELECT 1 FROM sys.key_constraints
+    WHERE parent_object_id = OBJECT_ID(N'gold.dim_geography')
+      AND name = N'UQ_gold_dim_geography_version'
+)
+    ALTER TABLE gold.dim_geography
+        ADD CONSTRAINT UQ_gold_dim_geography_version UNIQUE (zip_code, city, state, valid_from);
+
+IF NOT EXISTS
+(
+    SELECT 1 FROM sys.indexes
+    WHERE object_id = OBJECT_ID(N'gold.dim_geography')
+      AND name = N'UX_gold_dim_geography_current'
+)
+    CREATE UNIQUE INDEX UX_gold_dim_geography_current
+        ON gold.dim_geography (zip_code, city, state)
+        WHERE is_current = 1;
+
+DROP TABLE IF EXISTS #GeographyLocations;
+DROP TABLE IF EXISTS #GeographySource;
+
+CREATE TABLE #GeographyLocations
+(
+    zip_code char(5) NOT NULL,
+    city varchar(100) NOT NULL,
+    state char(2) NOT NULL,
+    PRIMARY KEY (zip_code, city, state)
+);
+
+INSERT INTO #GeographyLocations (zip_code, city, state)
+SELECT DISTINCT
+    RIGHT('00000' + LTRIM(RTRIM(CAST(customer_zip_code_prefix AS varchar(10)))), 5),
+    LOWER(LTRIM(RTRIM(customer_city))),
+    UPPER(LTRIM(RTRIM(customer_state)))
+FROM silver.customers
+WHERE customer_zip_code_prefix IS NOT NULL
+  AND customer_city IS NOT NULL
+  AND customer_state IS NOT NULL;
+
+INSERT INTO #GeographyLocations (zip_code, city, state)
+SELECT geography.zip_code, geography.city, geography.state
+FROM gold.dim_geography AS geography
+WHERE geography.id_geography &lt;&gt; -1
+  AND NOT EXISTS
+  (
+      SELECT 1
+      FROM #GeographyLocations AS location
+      WHERE location.zip_code = geography.zip_code
+        AND location.city = geography.city
+        AND location.state = geography.state
+  );
+
+CREATE TABLE #GeographySource
+(
+    zip_code char(5) NOT NULL,
+    city varchar(100) NOT NULL,
+    state char(2) NOT NULL,
+    id_region int NOT NULL,
+    region varchar(50) NOT NULL,
+    valid_from datetime2(7) NOT NULL,
+    valid_to datetime2(7) NULL,
+    is_current bit NOT NULL,
+    PRIMARY KEY (zip_code, city, state, valid_from)
+);
+
+INSERT INTO #GeographySource
+    (zip_code, city, state, id_region, region, valid_from, valid_to, is_current)
+SELECT
+    location.zip_code,
+    location.city,
+    location.state,
+    COALESCE(region_dimension.id_region, -1),
+    COALESCE(region.region, 'desconocido'),
+    region.valid_from,
+    region.valid_to,
+    region.is_current
+FROM #GeographyLocations AS location
+INNER JOIN silver.regions AS region
+    ON region.state = location.state
+LEFT JOIN gold.dim_region AS region_dimension
+    ON region_dimension.region_name = COALESCE(region.region, 'desconocido');
+
+/* Locations with no state-to-region history use an unknown current version. */
+INSERT INTO #GeographySource
+    (zip_code, city, state, id_region, region, valid_from, valid_to, is_current)
+SELECT
+    location.zip_code,
+    location.city,
+    location.state,
+    -1,
+    'desconocido',
+    CONVERT(datetime2(7), '19000101', 112),
+    NULL,
+    1
+FROM #GeographyLocations AS location
+WHERE NOT EXISTS
+(
+    SELECT 1 FROM silver.regions AS region WHERE region.state = location.state
+);
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    /* Close legacy unknown rows if a state now has a known region history. */
+    UPDATE geography
+    SET valid_to = first_region_version.valid_from,
+        is_current = 0
+    FROM gold.dim_geography AS geography
+    CROSS APPLY
+    (
+        SELECT MIN(region.valid_from) AS valid_from
+        FROM silver.regions AS region
+        WHERE region.state = geography.state
+    ) AS first_region_version
+    WHERE geography.id_geography &lt;&gt; -1
+      AND geography.is_current = 1
+      AND geography.region = 'desconocido'
+      AND geography.valid_from = CONVERT(datetime2(7), '19000101', 112)
+      AND first_region_version.valid_from IS NOT NULL;
+
+    /* Keep existing surrogate IDs and synchronize the history from Silver. */
+    UPDATE geography
+    SET id_region = source.id_region,
+        region = source.region,
+        valid_to = source.valid_to,
+        is_current = source.is_current
+    FROM gold.dim_geography AS geography
+    INNER JOIN #GeographySource AS source
+        ON source.zip_code = geography.zip_code
+       AND source.city = geography.city
+       AND source.state = geography.state
+       AND source.valid_from = geography.valid_from
+    WHERE EXISTS
+    (
+        SELECT geography.id_region, geography.region, geography.valid_to, geography.is_current
+        EXCEPT
+        SELECT source.id_region, source.region, source.valid_to, source.is_current
+    );
+
+    INSERT INTO gold.dim_geography
+        (zip_code, city, state, id_region, region, valid_from, valid_to, is_current)
+    SELECT
+        source.zip_code,
+        source.city,
+        source.state,
+        source.id_region,
+        source.region,
+        source.valid_from,
+        source.valid_to,
+        source.is_current
+    FROM #GeographySource AS source
+    WHERE NOT EXISTS
+    (
+        SELECT 1
+        FROM gold.dim_geography AS geography
+        WHERE geography.zip_code = source.zip_code
+          AND geography.city = source.city
+          AND geography.state = source.state
+          AND geography.valid_from = source.valid_from
+    );
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+
+DROP TABLE #GeographySource;
+DROP TABLE #GeographyLocations;
+</sql>
+      <useVariableSubstitution>F</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename/>
+      <sendOneStatement>T</sendOneStatement>
+      <connection>conex</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>368</xloc>
+      <yloc>240</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>dim_customer</name>
+      <description/>
+      <type>SQL</type>
+      <attributes/>
+      <sql>/* Load only gold.dim_customers. Run 02_dim_geography.sql before this job. */
+/* Fact Sales depends on Customers, so remove it before a full dimension reload. */
+IF OBJECT_ID(N'gold.fact_sales', N'U') IS NOT NULL
+    DROP TABLE gold.fact_sales;
+
+IF OBJECT_ID(N'gold.dim_customers', N'U') IS NOT NULL
+    DROP TABLE gold.dim_customers;
+
+CREATE TABLE gold.dim_customers
+(
+    id_customer int IDENTITY(1,1) NOT NULL CONSTRAINT PK_gold_dim_customers PRIMARY KEY,
+    customer_id varchar(100) NOT NULL,
+    id_geography int NOT NULL,
+    CONSTRAINT UQ_gold_dim_customers_customer_id UNIQUE (customer_id),
+    CONSTRAINT FK_gold_dim_customers_geography
+        FOREIGN KEY (id_geography) REFERENCES gold.dim_geography (id_geography)
+);
+
+INSERT INTO gold.dim_customers (customer_id, id_geography)
+SELECT
+    customer.customer_id,
+    COALESCE(geography.id_geography, -1)
+FROM silver.customers AS customer
+LEFT JOIN gold.dim_geography AS geography
+    ON geography.zip_code = RIGHT('00000' + LTRIM(RTRIM(CAST(customer.customer_zip_code_prefix AS varchar(10)))), 5)
+   AND geography.city = LOWER(LTRIM(RTRIM(customer.customer_city)))
+   AND geography.state = UPPER(LTRIM(RTRIM(customer.customer_state)))
+   AND geography.is_current = 1
+WHERE customer.customer_id IS NOT NULL;
+</sql>
+      <useVariableSubstitution>F</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename/>
+      <sendOneStatement>T</sendOneStatement>
+      <connection>conex</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>512</xloc>
+      <yloc>240</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>dim_products</name>
+      <description/>
+      <type>SQL</type>
+      <attributes/>
+      <sql>/*
+    Full refresh of gold.dim_products from Silver.
+    06_dim_categories.sql adds the category FK after loading its target.
+*/
+IF EXISTS
+(
+    SELECT product_id
+    FROM silver.products
+    GROUP BY product_id
+    HAVING product_id IS NULL OR COUNT(*) > 1
+)
+BEGIN
+    ;THROW 50005, 'Silver products contains a NULL or duplicate product_id.', 1;
+END;
+
+IF EXISTS
+(
+    SELECT 1 FROM silver.products WHERE product_id = 'desconocido'
+)
+BEGIN
+    ;THROW 50012, 'The reserved product_id desconocido already exists in Silver.', 1;
+END;
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    IF OBJECT_ID(N'gold.fact_sales', N'U') IS NOT NULL
+        DROP TABLE gold.fact_sales;
+
+    IF OBJECT_ID(N'gold.dim_products', N'U') IS NOT NULL
+        DROP TABLE gold.dim_products;
+
+    CREATE TABLE gold.dim_products
+    (
+        id_product int IDENTITY(1,1) NOT NULL
+            CONSTRAINT PK_gold_dim_products PRIMARY KEY,
+        product_id varchar(100) NOT NULL
+            CONSTRAINT UQ_gold_dim_products_product_id UNIQUE,
+        product_category_name varchar(100) NULL,
+        category_version_id bigint NULL
+    );
+
+    SET IDENTITY_INSERT gold.dim_products ON;
+    INSERT INTO gold.dim_products
+        (id_product, product_id, product_category_name, category_version_id)
+    VALUES
+        (-1, 'desconocido', 'desconocido', NULL);
+    SET IDENTITY_INSERT gold.dim_products OFF;
+
+    INSERT INTO gold.dim_products
+    (
+        product_id,
+        product_category_name
+    )
+    SELECT
+        product_id,
+        product_category_name
+    FROM silver.products;
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+</sql>
+      <useVariableSubstitution>F</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename/>
+      <sendOneStatement>T</sendOneStatement>
+      <connection>conex</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>656</xloc>
+      <yloc>240</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>dim_budget_category</name>
+      <description/>
+      <type>SQL</type>
+      <attributes/>
+      <sql>/* Maintain the shared budget-category vocabulary for categories and budget. */
+IF OBJECT_ID(N'gold.dim_budget_category', N'U') IS NULL
+BEGIN
+    CREATE TABLE gold.dim_budget_category
+    (
+        id_budget_category int IDENTITY(1,1) NOT NULL
+            CONSTRAINT PK_gold_dim_budget_category PRIMARY KEY,
+        budget_category varchar(200) NOT NULL
+            CONSTRAINT UQ_gold_dim_budget_category_name UNIQUE
+    );
+END
+
+
+IF NOT EXISTS
+(
+    SELECT 1 FROM gold.dim_budget_category WHERE id_budget_category = -1
+)
+BEGIN
+    SET IDENTITY_INSERT gold.dim_budget_category ON;
+    INSERT INTO gold.dim_budget_category (id_budget_category, budget_category)
+    VALUES (-1, 'Unmapped');
+    SET IDENTITY_INSERT gold.dim_budget_category OFF;
+END
+
+;WITH BudgetCategorySource AS
+(
+    SELECT budget_category
+    FROM silver.categories
+    WHERE budget_category IS NOT NULL
+
+    UNION
+
+    SELECT category
+    FROM silver.budget_2018
+    WHERE category IS NOT NULL
+)
+INSERT INTO gold.dim_budget_category (budget_category)
+SELECT source.budget_category
+FROM BudgetCategorySource AS source
+WHERE source.budget_category &lt;&gt; 'Unmapped'
+  AND NOT EXISTS
+  (
+      SELECT 1
+      FROM gold.dim_budget_category AS target
+      WHERE target.budget_category = source.budget_category
+  );</sql>
+      <useVariableSubstitution>F</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename/>
+      <sendOneStatement>T</sendOneStatement>
+      <connection>conex</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>784</xloc>
+      <yloc>240</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>dim categories</name>
+      <description/>
+      <type>SQL</type>
+      <attributes/>
+      <sql>/*
+    Rebuild Gold product categories from Silver and connect them to the
+    shared budget-category dimension. Run after 04_dim_products.sql and
+    05_dim_budget_category.sql.
+*/
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    IF OBJECT_ID(N'gold.dim_products', N'U') IS NOT NULL
+        EXEC(N'
+            IF EXISTS
+            (
+                SELECT 1
+                FROM sys.foreign_keys
+                WHERE parent_object_id = OBJECT_ID(N''gold.dim_products'')
+                  AND name = N''FK_gold_dim_products_category_version''
+            )
+                ALTER TABLE gold.dim_products
+                    DROP CONSTRAINT FK_gold_dim_products_category_version;');
+
+    IF OBJECT_ID(N'gold.dim_categories', N'U') IS NOT NULL
+        DROP TABLE gold.dim_categories;
+
+    CREATE TABLE gold.dim_categories
+    (
+        category_version_id bigint NOT NULL
+            CONSTRAINT PK_gold_dim_categories PRIMARY KEY,
+        olist_category varchar(100) NOT NULL,
+        product_category_name_english varchar(100) NOT NULL,
+        id_budget_category int NOT NULL,
+        budget_category varchar(200) NOT NULL,
+        valid_from datetime2(7) NOT NULL,
+        valid_to datetime2(7) NULL,
+        is_current bit NOT NULL,
+        CONSTRAINT UQ_gold_dim_categories_category_version
+            UNIQUE (olist_category, valid_from),
+        CONSTRAINT FK_gold_dim_categories_budget_category
+            FOREIGN KEY (id_budget_category)
+            REFERENCES gold.dim_budget_category (id_budget_category)
+    );
+
+    IF EXISTS
+    (
+        SELECT 1
+        FROM silver.categories AS category
+        LEFT JOIN gold.dim_budget_category AS budget_category
+            ON budget_category.budget_category = COALESCE(category.budget_category, 'Unmapped')
+        WHERE budget_category.id_budget_category IS NULL
+    )
+    BEGIN
+        ;THROW 50007, 'A Silver product category has no Gold budget-category mapping.', 1;
+    END;
+
+    INSERT INTO gold.dim_categories
+    (
+        category_version_id,
+        olist_category,
+        product_category_name_english,
+        id_budget_category,
+        budget_category,
+        valid_from,
+        valid_to,
+        is_current
+    )
+    SELECT
+        category.category_version_id,
+        category.olist_category,
+        category.product_category_name_english,
+        budget_category.id_budget_category,
+        COALESCE(category.budget_category, 'Unmapped'),
+        category.valid_from,
+        category.valid_to,
+        category.is_current
+    FROM silver.categories AS category
+    LEFT JOIN gold.dim_budget_category AS budget_category
+        ON budget_category.budget_category = COALESCE(category.budget_category, 'Unmapped');
+
+    /* Resolve each product's category version from its natural category name. */
+    IF OBJECT_ID(N'gold.dim_products', N'U') IS NOT NULL
+    BEGIN
+        EXEC(N'ALTER TABLE gold.dim_products
+              ALTER COLUMN category_version_id bigint NULL;');
+
+        IF EXISTS
+        (
+            SELECT 1
+            FROM silver.products AS product
+            LEFT JOIN gold.dim_categories AS category
+                ON category.olist_category = product.product_category_name
+               AND category.is_current = 1
+            WHERE category.category_version_id IS NULL
+        )
+        BEGIN
+            ;THROW 50006, 'A Silver product category has no current Gold category mapping.', 1;
+        END;
+
+        EXEC(N'
+            UPDATE gold_product
+            SET category_version_id = category.category_version_id
+            FROM gold.dim_products AS gold_product
+            INNER JOIN silver.products AS silver_product
+                ON silver_product.product_id = gold_product.product_id
+            INNER JOIN gold.dim_categories AS category
+                ON category.olist_category = silver_product.product_category_name
+               AND category.is_current = 1;');
+
+        EXEC(N'
+            IF EXISTS
+            (
+                SELECT 1
+                FROM gold.dim_products AS product
+                LEFT JOIN gold.dim_categories AS category
+                    ON category.category_version_id = product.category_version_id
+                WHERE product.category_version_id IS NOT NULL
+                  AND category.category_version_id IS NULL
+            )
+            BEGIN
+                ;THROW 50004, ''A Gold product references a category version absent from Gold categories.'', 1;
+            END;
+
+            ALTER TABLE gold.dim_products WITH CHECK
+                ADD CONSTRAINT FK_gold_dim_products_category_version
+                FOREIGN KEY (category_version_id)
+                REFERENCES gold.dim_categories (category_version_id);');
+    END;
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+</sql>
+      <useVariableSubstitution>F</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename/>
+      <sendOneStatement>T</sendOneStatement>
+      <connection>conex</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>944</xloc>
+      <yloc>240</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>dim_campaign</name>
+      <description/>
+      <type>SQL</type>
+      <attributes/>
+      <sql>/* One Gold row per campaign_id, with campaign dates kept in the bridge. */
+DROP TABLE IF EXISTS #CampaignSource;
+
+IF EXISTS
+(
+    SELECT campaign_id
+    FROM silver.campaign_calendar
+    GROUP BY campaign_id
+    HAVING MIN(start_date) &lt;&gt; MAX(start_date)
+        OR MIN(end_date) &lt;&gt; MAX(end_date)
+        OR COUNT(DISTINCT campaign_name) > 1
+        OR (COUNT(campaign_name) > 0 AND COUNT(campaign_name) &lt; COUNT(*))
+        OR COUNT(DISTINCT campaign_type) > 1
+        OR (COUNT(campaign_type) > 0 AND COUNT(campaign_type) &lt; COUNT(*))
+)
+BEGIN
+    ;THROW 50013, 'Silver campaign_calendar has inconsistent attributes for a campaign_id.', 1;
+END;
+
+IF EXISTS
+(
+    SELECT 1
+    FROM silver.campaign_calendar
+    WHERE end_date &lt; start_date
+)
+BEGIN
+    ;THROW 50014, 'Silver campaign_calendar contains an invalid campaign date range.', 1;
+END;
+
+CREATE TABLE #CampaignSource
+(
+    campaign_id varchar(20) NOT NULL PRIMARY KEY,
+    campaign_name varchar(100) NULL,
+    campaign_type varchar(30) NULL,
+    start_date date NOT NULL,
+    end_date date NOT NULL
+);
+
+INSERT INTO #CampaignSource
+(
+    campaign_id,
+    campaign_name,
+    campaign_type,
+    start_date,
+    end_date
+)
+SELECT
+    campaign_id,
+    MIN(campaign_name),
+    MIN(campaign_type),
+    MIN(start_date),
+    MIN(end_date)
+FROM silver.campaign_calendar
+GROUP BY campaign_id;
+
+IF OBJECT_ID(N'gold.dim_campaign', N'U') IS NULL
+BEGIN
+    CREATE TABLE gold.dim_campaign
+    (
+        campaign_id varchar(20) NOT NULL
+            CONSTRAINT PK_gold_dim_campaign PRIMARY KEY,
+        campaign_name varchar(100) NULL,
+        campaign_type varchar(30) NULL,
+        start_date date NOT NULL,
+        end_date date NOT NULL
+    );
+END;
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    UPDATE target
+    SET campaign_name = source.campaign_name,
+        campaign_type = source.campaign_type,
+        start_date = source.start_date,
+        end_date = source.end_date
+    FROM gold.dim_campaign AS target
+    INNER JOIN #CampaignSource AS source
+        ON source.campaign_id = target.campaign_id
+    WHERE EXISTS
+    (
+        SELECT target.campaign_name, target.campaign_type, target.start_date, target.end_date
+        EXCEPT
+        SELECT source.campaign_name, source.campaign_type, source.start_date, source.end_date
+    );
+
+    INSERT INTO gold.dim_campaign
+    (
+        campaign_id,
+        campaign_name,
+        campaign_type,
+        start_date,
+        end_date
+    )
+    SELECT
+        source.campaign_id,
+        source.campaign_name,
+        source.campaign_type,
+        source.start_date,
+        source.end_date
+    FROM #CampaignSource AS source
+    WHERE NOT EXISTS
+    (
+        SELECT 1
+        FROM gold.dim_campaign AS target
+        WHERE target.campaign_id = source.campaign_id
+    );
+
+    IF EXISTS
+    (
+        SELECT 1
+        FROM gold.dim_campaign
+        WHERE start_date IS NULL OR end_date IS NULL
+    )
+    BEGIN
+        ;THROW 50015, 'Gold dim_campaign contains a NULL campaign start or end date.', 1;
+    END;
+
+    ALTER TABLE gold.dim_campaign ALTER COLUMN start_date date NOT NULL;
+    ALTER TABLE gold.dim_campaign ALTER COLUMN end_date date NOT NULL;
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+
+DROP TABLE #CampaignSource;</sql>
+      <useVariableSubstitution>F</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename/>
+      <sendOneStatement>T</sendOneStatement>
+      <connection>conex</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>1104</xloc>
+      <yloc>240</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>fact_sales</name>
+      <description/>
+      <type>SQL</type>
+      <attributes/>
+      <sql>-- 2. fact_sales
+---Indices para que no lance el error 50016
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'silver.orders') AND name = N'IX_silver_orders_order_id')
+    CREATE INDEX IX_silver_orders_order_id
+        ON silver.orders (order_id) INCLUDE (customer_id, order_status, order_purchase_timestamp);
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'silver.order_items') AND name = N'IX_silver_order_items_order_id')
+    CREATE INDEX IX_silver_order_items_order_id
+        ON silver.order_items (order_id) INCLUDE (order_item_id, product_id, price, freight_value);
+---
+IF EXISTS
+(
+    SELECT 1
+    FROM silver.order_items AS item
+    LEFT JOIN silver.orders AS order_header
+        ON order_header.order_id = item.order_id
+    WHERE order_header.order_id IS NULL
+)
+BEGIN
+    ;THROW 50016, 'A Silver order item has no matching order.', 1;
+END;
+
+DROP TABLE IF EXISTS gold.fact_sales;
+
+CREATE TABLE gold.fact_sales (
+    id_order_item             int identity(1,1) primary key,  -- surrogate secuencial
+    order_item_id             int           not null,         -- clave natural (nro. de ítem dentro de la orden)
+    id_order                  int           not null,         -- se repite por order_id
+    id_product                int           not null
+        references gold.dim_products(id_product),
+    id_customer               int           not null
+        references gold.dim_customers(id_customer),
+    price                     decimal(15,2) null,
+    freight_value             decimal(15,2) null,
+    order_status              varchar(20)   null,
+    order_purchase_timestamp  datetime2(0)  null,
+    constraint uq_order_item unique (id_order, order_item_id)
+);
+
+-- carga
+INSERT INTO gold.fact_sales
+    (order_item_id, id_order, id_product, id_customer,
+     price, freight_value, order_status, order_purchase_timestamp)
+SELECT
+    oi.order_item_id,
+    DENSE_RANK() OVER (ORDER BY oi.order_id),
+    COALESCE(dp.id_product, -1),
+    dc.id_customer,
+    oi.price,
+    oi.freight_value,
+    o.order_status,
+    o.order_purchase_timestamp
+FROM silver.order_items oi
+JOIN silver.orders o
+     ON o.order_id = oi.order_id
+LEFT JOIN gold.dim_products dp
+     ON dp.product_id = oi.product_id
+JOIN gold.dim_customers dc
+     ON dc.customer_id = o.customer_id;
+</sql>
+      <useVariableSubstitution>F</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename/>
+      <sendOneStatement>T</sendOneStatement>
+      <connection>conex</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>1248</xloc>
+      <yloc>240</yloc>
+      <attributes_kjc/>
+    </entry>
+    <entry>
+      <name>budget</name>
+      <description/>
+      <type>SQL</type>
+      <attributes/>
+      <sql>/* Load the final budget version at date x region x budget category grain. */
+DROP TABLE IF EXISTS #BudgetSource;
+
+CREATE TABLE #BudgetSource
+(
+    budget_date date NULL,
+    id_region int NOT NULL,
+    id_budget_category int NOT NULL,
+    budget_brl decimal(18, 3) NULL,
+    month varchar(3) NULL,
+    month_number tinyint NULL,
+    year int NULL
+);
+
+IF EXISTS
+(
+    SELECT 1
+    FROM silver.budget_2018 AS budget
+    LEFT JOIN gold.dim_region AS region
+        ON region.region_name = budget.region
+    WHERE budget.version = 'V2 Final'
+      AND budget.region IS NOT NULL
+      AND region.id_region IS NULL
+)
+BEGIN
+    ;THROW 50010, 'A V2 Final budget region has no Gold region mapping.', 1;
+END;
+
+IF EXISTS
+(
+    SELECT 1
+    FROM silver.budget_2018 AS budget
+    LEFT JOIN gold.dim_budget_category AS category
+        ON category.budget_category = budget.category
+    WHERE budget.version = 'V2 Final'
+      AND budget.category IS NOT NULL
+      AND category.id_budget_category IS NULL
+)
+BEGIN
+    ;THROW 50011, 'A V2 Final budget category has no Gold budget-category mapping.', 1;
+END;
+
+INSERT INTO #BudgetSource
+(
+    budget_date,
+    id_region,
+    id_budget_category,
+    budget_brl,
+    month,
+    month_number,
+    year
+)
+SELECT
+    budget.budget_date,
+    COALESCE(region.id_region, -1),
+    COALESCE(category.id_budget_category, -1),
+    budget.budget_brl,
+    CASE MONTH(budget.budget_date)
+        WHEN 1 THEN 'Jan'
+        WHEN 2 THEN 'Feb'
+        WHEN 3 THEN 'Mar'
+        WHEN 4 THEN 'Apr'
+        WHEN 5 THEN 'May'
+        WHEN 6 THEN 'Jun'
+        WHEN 7 THEN 'Jul'
+        WHEN 8 THEN 'Aug'
+        WHEN 9 THEN 'Sep'
+        WHEN 10 THEN 'Oct'
+        WHEN 11 THEN 'Nov'
+        WHEN 12 THEN 'Dec'
+    END,
+    MONTH(budget.budget_date),
+    YEAR(budget.budget_date)
+FROM silver.budget_2018 AS budget
+LEFT JOIN gold.dim_region AS region
+    ON region.region_name = budget.region
+LEFT JOIN gold.dim_budget_category AS category
+    ON category.budget_category = COALESCE(budget.category, 'Unmapped')
+WHERE budget.version = 'V2 Final';
+
+IF EXISTS (SELECT 1 FROM #BudgetSource WHERE budget_date IS NULL)
+BEGIN
+    ;THROW 50008, 'A V2 Final budget row has no budget date.', 1;
+END;
+
+IF EXISTS
+(
+    SELECT budget_date, id_region, id_budget_category
+    FROM #BudgetSource
+    GROUP BY budget_date, id_region, id_budget_category
+    HAVING COUNT(*) > 1
+)
+BEGIN
+    ;THROW 50009, 'V2 Final budget contains duplicate rows at date, region, and category grain.', 1;
+END;
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    DROP TABLE IF EXISTS gold.fact_budget;
+
+    CREATE TABLE gold.fact_budget
+    (
+        budget_date date NOT NULL,
+        id_region int NOT NULL,
+        id_budget_category int NOT NULL,
+        budget_brl decimal(18, 3) NULL,
+        month varchar(3) NOT NULL,
+        month_number tinyint NOT NULL,
+        year int NOT NULL,
+        CONSTRAINT PK_gold_fact_budget
+            PRIMARY KEY (budget_date, id_region, id_budget_category),
+        CONSTRAINT FK_gold_fact_budget_region
+            FOREIGN KEY (id_region) REFERENCES gold.dim_region (id_region),
+        CONSTRAINT FK_gold_fact_budget_category
+            FOREIGN KEY (id_budget_category)
+            REFERENCES gold.dim_budget_category (id_budget_category)
+    );
+
+    INSERT INTO gold.fact_budget
+    (
+        budget_date,
+        id_region,
+        id_budget_category,
+        budget_brl,
+        month,
+        month_number,
+        year
+    )
+    SELECT
+        budget_date,
+        id_region,
+        id_budget_category,
+        budget_brl,
+        month,
+        month_number,
+        year
+    FROM #BudgetSource;
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+
+DROP TABLE #BudgetSource;
+</sql>
+      <useVariableSubstitution>F</useVariableSubstitution>
+      <sqlfromfile>F</sqlfromfile>
+      <sqlfilename/>
+      <sendOneStatement>T</sendOneStatement>
+      <connection>conex</connection>
+      <parallel>N</parallel>
+      <draw>Y</draw>
+      <nr>0</nr>
+      <xloc>1376</xloc>
+      <yloc>240</yloc>
+      <attributes_kjc/>
+    </entry>
+  </entries>
+  <hops>
+    <hop>
+      <from>Start</from>
+      <to>dim_regions</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>Y</unconditional>
+    </hop>
+    <hop>
+      <from>dim_regions</from>
+      <to>dim_geography</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>dim_geography</from>
+      <to>dim_customer</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>dim_customer</from>
+      <to>dim_products</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>dim_products</from>
+      <to>dim_budget_category</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>dim_budget_category</from>
+      <to>dim categories</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>dim categories</from>
+      <to>dim_campaign</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>dim_campaign</from>
+      <to>fact_sales</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+    <hop>
+      <from>fact_sales</from>
+      <to>budget</to>
+      <from_nr>0</from_nr>
+      <to_nr>0</to_nr>
+      <enabled>Y</enabled>
+      <evaluation>Y</evaluation>
+      <unconditional>N</unconditional>
+    </hop>
+  </hops>
+  <notepads>
+  </notepads>
+  <attributes/>
+</job>
