@@ -13,6 +13,9 @@ DROP TABLE IF EXISTS #CampaignDates;
 DROP TABLE IF EXISTS #Calendar;
 GO
 
+DECLARE @StartDate date = '20170101';
+DECLARE @EndDate date = '20180831';
+
 SELECT DISTINCT
     o.[order_id],
     CONVERT(date, o.[order_purchase_timestamp]) AS [order_date]
@@ -20,6 +23,8 @@ INTO #EligibleOrders
 FROM [silver].[orders] AS o
 WHERE o.[order_id] IS NOT NULL
   AND o.[order_purchase_timestamp] IS NOT NULL
+  AND o.[order_purchase_timestamp] >= @StartDate
+  AND o.[order_purchase_timestamp] < DATEADD(DAY, 1, @EndDate)
   AND (o.[order_status] IS NULL
        OR o.[order_status] NOT IN ('Canceled', 'Unavailable'));
 
@@ -49,9 +54,6 @@ GROUP BY orders.[order_date];
 
 CREATE UNIQUE CLUSTERED INDEX [IX_DailySales_order_date]
     ON #DailySales ([order_date]);
-
-DECLARE @StartDate date = (SELECT MIN([order_date]) FROM #EligibleOrders);
-DECLARE @EndDate date = (SELECT MAX([order_date]) FROM #EligibleOrders);
 
 CREATE TABLE #Calendar
 (
